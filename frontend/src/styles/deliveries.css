@@ -1,0 +1,136 @@
+.delivery-label {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-bottom: 8px;
+}
+.delivery-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.mention-reference {
+  color: var(--accent);
+  font: inherit;
+  display: inline;
+  padding: 0 2px;
+  background: var(--accent-soft);
+  border-radius: 3px;
+  cursor: pointer;
+}
+.delivery-version-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+}
+.delivery-version-picker button {
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-size: 12px;
+}
+.delivery-version-picker button[aria-selected="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.delivery-evidence,
+.delivery-inputs {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  margin-top: 20px;
+}
+.delivery-evidence summary,
+.delivery-inputs summary,
+.input-version summary {
+  cursor: pointer;
+}
+.evidence-item {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.evidence-item code,
+.evidence-item small {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 8px 0;
+}
+.note-receipts {
+  border-top: 1px solid var(--border);
+  margin-top: 12px;
+  padding-top: 8px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.note-receipts p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  max-height: 240px;
+  overflow: auto;
+}
+.note-receipts details {
+  padding: 5px 0;
+}
+.input-version {
+  padding: 9px 0;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+
+.call-breakdown {
+  font-size: 11px;
+  color: var(--muted);
+  padding: 8px 0;
+}
+.call-breakdown div {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 0;
+}
+.call-breakdown small {
+  flex-basis: 100%;
+}
+
+.delivery-actions button,
+.note-receipts button,
+.delivery-open {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 2px 0;
+  font: inherit;
+}
+.delivery-actions button:hover,
+.note-receipts button:hover,
+.delivery-open:hover {
+  color: var(--accent);
+}
+.mention-reference {
+  border: 0;
+  line-height: inherit;
+  background: var(--accent-soft);
+  overflow-wrap: anywhere;
+}
+.delivery-version-picker button {
+  background: transparent;
+  color: var(--muted);
+}
+.delivery-version-picker button[aria-selected="true"] {
+  background: var(--accent-soft);
+}
+.note-receipts summary {
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.note-receipts button {
+  display: block;
+  margin-top: 8px;
+}

@@ -1,0 +1,108 @@
+.catalog-context-menu {
+  position: fixed;
+  z-index: 500;
+  min-width: 164px;
+  max-width: calc(100vw - 16px);
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: 0 8px 26px #0004;
+}
+.catalog-context-menu button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 12px;
+  width: 100%;
+  border: 0;
+  border-radius: 5px;
+  text-align: left;
+  background: transparent;
+  font-size: 12px;
+}
+.catalog-context-menu button:hover,
+.catalog-context-menu button:focus-visible {
+  background: var(--surface-raised);
+  outline: none;
+}
+.danger-text {
+  color: var(--danger);
+}
+.button.danger {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.button.danger:hover:not(:disabled) {
+  background: var(--danger-soft);
+}
+.catalog-delete-name {
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.catalog-help {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.catalog-detach {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  margin-top: 16px;
+}
+.catalog-detach input {
+  flex: 0 0 auto;
+  width: auto;
+}
+.catalog-usage-list {
+  max-height: 180px;
+  overflow: auto;
+  padding-left: 22px;
+  font-size: 13px;
+}
+.catalog-more {
+  flex: 0 0 auto;
+}
+.skill-card {
+  position: relative;
+}
+.skill-card > .catalog-more {
+  position: absolute;
+  right: 10px;
+  top: 9px;
+}
+.skill-card-open {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 0;
+  min-width: 0;
+  width: 100%;
+}
+.skill-card-open .skill-card-heading {
+  width: 100%;
+  padding-right: 12px;
+}
+.skill-card-open > p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.skill-card-open footer {
+  width: 100%;
+}
+.skill-card-open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.skill-card h3,
+.catalog-usage-list li {
+  overflow-wrap: anywhere;
+}

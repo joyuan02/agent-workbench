@@ -1,0 +1,53 @@
+.error-boundary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  margin: 12px 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.error-boundary[data-scope="page"] {
+  margin: 24px;
+}
+
+.error-boundary > strong {
+  font-size: 14px;
+}
+
+.error-boundary > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.error-boundary-identifiers {
+  display: grid;
+  gap: 6px;
+  max-width: 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.error-boundary-identifiers > div {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.error-boundary-identifiers dt {
+  flex: 0 0 auto;
+}
+
+.error-boundary-identifiers dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}

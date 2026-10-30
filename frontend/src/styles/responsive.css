@@ -1,0 +1,418 @@
+@media (min-width: 1550px) {
+  .main-content {
+    padding: 30px 50px 50px;
+  }
+  .page-heading {
+    margin-top: 35px;
+  }
+  .issue-workspace {
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+}
+@media (max-width: 1200px) {
+  .sidebar {
+    width: 195px;
+    flex-basis: 195px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .main-content {
+    padding: 20px 24px 35px;
+  }
+  .topbar {
+    padding: 0 24px;
+  }
+  .page-heading {
+    align-items: flex-start;
+  }
+  h1 {
+    font-size: 26px;
+  }
+  .button-group {
+    gap: 6px;
+  }
+  .button {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+  .stat-card {
+    padding: 16px;
+    gap: 10px;
+  }
+  .stat-card strong span {
+    display: block;
+    margin: 7px 0 0;
+  }
+  .issue-workspace {
+    grid-template-columns: 225px minmax(0, 1fr);
+  }
+  .detail-heading {
+    padding: 21px;
+  }
+  .detail-tabs {
+    padding: 0 21px;
+  }
+  .detail-body {
+    padding: 4px 21px 20px;
+  }
+  .detail-footer {
+    padding: 15px 20px;
+  }
+  .detail-footer > span {
+    max-width: 120px;
+    line-height: 1.8;
+  }
+  .agent-grid,
+  .skill-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .run-node-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .artifact-workspace {
+    grid-template-columns: 205px minmax(0, 1fr);
+  }
+  .artifact-content {
+    padding: 20px;
+  }
+  .workspace-plan {
+    display: none;
+  }
+}
+@media (max-width: 950px) {
+  .sidebar {
+    width: 72px;
+    flex-basis: 72px;
+    padding: 25px 9px 0;
+  }
+  .brand {
+    padding: 0 6px;
+    margin-bottom: 35px;
+  }
+  .brand > span:last-child,
+  .workspace-label,
+  .nav-caption,
+  .nav-link > span,
+  .nav-link > small,
+  .new-tag,
+  .profile > div,
+  .profile > svg,
+  .runtime-health > div,
+  .sidebar-bottom > .nav-link > svg:last-child {
+    display: none;
+  }
+  .brand-icon {
+    width: 40px;
+    height: 40px;
+  }
+  .nav-link {
+    padding: 13px;
+    justify-content: center;
+    margin: 4px 0;
+  }
+  .sidebar nav {
+    margin-top: 10px;
+  }
+  .sidebar-bottom > .nav-link {
+    font-size: 0;
+    gap: 0;
+  }
+  .sidebar-bottom > .nav-link > svg:first-child {
+    display: block;
+    width: 18px;
+  }
+  .runtime-health {
+    justify-content: center;
+    margin: 20px 12px 0;
+  }
+  .profile {
+    justify-content: center;
+    padding: 18px 0;
+  }
+  .main-content {
+    padding: 20px;
+  }
+  .topbar {
+    padding: 0 20px;
+  }
+  .page-heading {
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .page-heading .button-group {
+    margin-top: 5px;
+  }
+  .issue-workspace {
+    grid-template-columns: 210px minmax(0, 1fr);
+  }
+  .flow-map {
+    padding: 18px 12px;
+  }
+  .flow-node {
+    min-width: 130px;
+    padding: 12px;
+  }
+  .flow-row {
+    gap: 9px;
+  }
+  .detail-footer > span {
+    display: none;
+  }
+  .detail-footer {
+    justify-content: flex-end;
+  }
+  .demo-banner {
+    font-size: 12px;
+  }
+  .demo-banner > button:not(.icon-button) {
+    display: none;
+  }
+  .artifact-workspace {
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  .main-content {
+    padding: 13px;
+  }
+  .topbar {
+    padding: 0 14px;
+    height: 57px;
+  }
+  .topbar-badge {
+    font-size: 12px;
+  }
+  .topbar-right {
+    gap: 9px;
+  }
+  .small-avatar {
+    display: none;
+  }
+  .page-heading {
+    margin: 23px 0 20px;
+  }
+  h1 {
+    font-size: 23px;
+  }
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 1.3px;
+  }
+  .page-heading p {
+    font-size: 12px;
+  }
+  .stat-grid {
+    grid-template-columns: 1fr;
+    gap: 9px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    padding: 12px 15px;
+  }
+  .stat-card small {
+    margin-bottom: 4px;
+    font-size: 12px;
+  }
+  .stat-card strong {
+    font-size: 22px;
+  }
+  .stat-card strong span {
+    display: inline;
+    margin-left: 10px;
+    font-size: 12px;
+  }
+  .stat-icon {
+    height: 35px;
+    width: 35px;
+  }
+  .issue-workspace {
+    grid-template-columns: 1fr;
+  }
+  .issue-list-panel {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .issue-tree {
+    max-height: 175px;
+  }
+  .panel-heading {
+    padding: 16px;
+  }
+  .search-box {
+    margin-bottom: 10px;
+  }
+  .list-footnote {
+    display: none;
+  }
+  .detail-heading {
+    padding: 20px 17px;
+  }
+  .detail-heading h2 {
+    font-size: 17px;
+  }
+  .detail-body {
+    padding: 4px 15px 18px;
+  }
+  .detail-tabs {
+    padding: 0 17px;
+  }
+  .flow-node {
+    min-width: 100px;
+    padding: 10px;
+    max-width: 210px;
+  }
+  .flow-node-label {
+    font-size: 12px;
+  }
+  .flow-node strong {
+    font-size: 12px;
+  }
+  .flow-node small {
+    font-size: 12px;
+  }
+  .agent-grid,
+  .skill-grid {
+    grid-template-columns: 1fr;
+  }
+  .agent-card {
+    min-height: 235px;
+  }
+  .run-list-row {
+    padding: 17px 13px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .run-list-row > div {
+    min-width: 150px;
+  }
+  .run-call-count {
+    display: none;
+  }
+  .run-list-row > svg {
+    display: none;
+  }
+  .run-list-row strong {
+    font-size: 12px;
+  }
+  .run-node-grid {
+    gap: 10px;
+  }
+  .run-node-card {
+    padding: 13px;
+  }
+  .run-node-heading {
+    flex-wrap: wrap;
+  }
+  .run-node-card > p {
+    line-height: 1.8;
+  }
+  .run-node-actions {
+    flex-wrap: wrap;
+  }
+  .artifact-workspace {
+    grid-template-columns: 1fr;
+  }
+  .artifact-list {
+    max-height: 165px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .artifact-content {
+    padding: 16px;
+  }
+  .artifact-toolbar > span {
+    font-size: 12px;
+  }
+  .markdown {
+    font-size: 12px;
+  }
+  .markdown h1 {
+    font-size: 20px;
+  }
+  .markdown h2 {
+    font-size: 16px;
+  }
+  .event-list {
+    padding: 8px 13px;
+  }
+  .event-row {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .event-row time {
+    min-width: 70px;
+    font-size: 12px;
+  }
+  .event-row strong {
+    font-size: 12px;
+  }
+  .event-row > span:not(.event-dot) {
+    font-size: 12px;
+  }
+  .comparison-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .comparison-card {
+    padding: 20px;
+  }
+  .simulation-banner {
+    padding: 15px;
+    align-items: flex-start;
+  }
+  .simulation-banner .quiet-tag {
+    display: none;
+  }
+  .simulation-banner p {
+    font-size: 12px;
+  }
+  .experiment-title {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .experiment-title h2 {
+    font-size: 17px;
+  }
+  .modal-backdrop {
+    padding: 12px;
+  }
+  .modal {
+    padding: 20px;
+    max-height: 94vh;
+  }
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .preview-summary {
+    padding: 15px;
+  }
+  .summary-number {
+    font-size: 28px;
+  }
+  .context-note p {
+    font-size: 12px;
+  }
+  .table-wrap table {
+    min-width: 650px;
+  }
+  .demo-banner {
+    padding: 10px;
+    margin-bottom: 20px;
+  }
+  .demo-banner > svg {
+    display: none;
+  }
+  .artifact-provenance {
+    align-items: flex-start;
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}

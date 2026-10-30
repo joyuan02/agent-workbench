@@ -1,0 +1,221 @@
+.agent-detail-tabs {
+  margin: 0 0 22px;
+}
+.agent-history {
+  min-height: 300px;
+}
+.history-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.history-toolbar input {
+  flex: 1;
+  font-size: 13px;
+}
+.history-toolbar .active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.history-filters {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+}
+.history-filters label {
+  flex: 1;
+  min-width: 130px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.history-filters input,
+.history-filters select {
+  font-size: 12px;
+  padding: 7px 9px;
+}
+.agent-timeline section > h3 {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  margin: 24px 0 16px 72px;
+  font-family: Consolas, monospace;
+}
+.agent-timeline ol {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.invocation-card {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  gap: 14px;
+  position: relative;
+  padding: 0 0 25px;
+}
+.history-time {
+  color: var(--subtle);
+  font-size: 10px;
+  font-family: Consolas, monospace;
+  padding-top: 3px;
+}
+.invocation-content {
+  position: relative;
+  border-left: 1px solid var(--border);
+  padding: 0 0 0 19px;
+  min-width: 0;
+}
+.invocation-content::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--subtle);
+  border: 2px solid var(--surface-raised);
+}
+.invocation-card[data-status="running"] .invocation-content::before {
+  background: var(--accent);
+}
+.invocation-card[data-status="failed"] .invocation-content::before {
+  background: var(--danger);
+}
+.invocation-card[data-status="succeeded"] .invocation-content::before {
+  background: var(--success);
+}
+.invocation-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+.history-task-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.history-task-link code {
+  font-size: 10px;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.history-task-link span {
+  overflow-wrap: anywhere;
+}
+.history-task-link svg {
+  flex-shrink: 0;
+  color: var(--subtle);
+}
+.history-task-link:hover span {
+  color: var(--accent);
+}
+.history-status {
+  font-size: 11px;
+  white-space: nowrap;
+  color: var(--muted);
+  padding-top: 3px;
+}
+.history-source {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--subtle);
+  margin: 7px 0;
+  line-height: 1.7;
+}
+.deleted-task-label {
+  color: var(--warning);
+}
+.history-detail-toggle,
+.history-output-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  background: transparent;
+  font-size: 11px;
+  color: var(--muted);
+  padding: 3px 0;
+}
+.history-detail-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.history-output-toggle {
+  color: var(--accent);
+  margin-top: 12px;
+}
+.invocation-details {
+  border-top: 1px solid var(--border-soft);
+  margin-top: 12px;
+  padding-top: 10px;
+  font-size: 12px;
+}
+.history-attempt-meta {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.history-output {
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  max-height: 350px;
+  overflow: auto;
+}
+.history-output .markdown {
+  font-size: 13px;
+}
+.history-load-more {
+  display: block;
+  margin: 10px auto;
+}
+@media (max-width: 700px) {
+  .invocation-card {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 6px;
+  }
+  .agent-timeline section > h3 {
+    margin-left: 54px;
+  }
+  .invocation-content {
+    padding-left: 13px;
+  }
+  .invocation-heading {
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  .history-task-link {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  .history-task-link span {
+    max-width: 100%;
+  }
+  .history-status {
+    margin-left: auto;
+  }
+  .history-filters label {
+    min-width: 110px;
+  }
+}

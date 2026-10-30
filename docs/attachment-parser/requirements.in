@@ -1,0 +1,10 @@
+# Windows x64 / CPython 3.12 isolated attachment parser. Production venv is separate.
+Pillow==11.3.0
+python-docx==1.2.0
+openpyxl==3.1.5
+python-pptx==1.0.2
+rapidocr==3.10.0
+onnxruntime==1.31.1
+torch==2.7.1+cpu
+torchvision==0.22.1+cpu
+docling-slim[convert-core,format-pdf,format-office,models-local,feat-ocr-rapidocr-onnx,cli]==2.142.1

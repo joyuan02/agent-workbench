@@ -1,0 +1,319 @@
+.attachment-panel {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0;
+  min-width: 0;
+}
+.reading-record {
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  padding: 14px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.reading-record > small {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+}
+.reading-state {
+  font-weight: 600;
+}
+.reading-ranges {
+  margin: 10px 0;
+}
+.reading-ranges ul {
+  padding-left: 20px;
+  max-height: 240px;
+  overflow: auto;
+}
+.attachment-coverage-summary {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.attachment-citation-link {
+  display: inline;
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 1px 5px;
+  border: 0;
+  border-radius: 4px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  font: inherit;
+}
+.citation-unverified {
+  color: var(--muted);
+}
+.citation-excerpt {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.9;
+  padding: 14px;
+  max-height: 55dvh;
+  overflow: auto;
+  background: var(--surface-raised);
+  border-radius: 8px;
+}
+.citation-excerpt mark {
+  background: var(--accent-soft);
+  color: var(--text);
+  padding: 2px 0;
+}
+.message-citation-sources {
+  margin: 10px 0;
+  font-size: 12px;
+}
+.message-citation-sources .button {
+  display: block;
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.reading-open {
+  margin-top: 8px;
+}
+.step-reading-coverage ul {
+  max-height: 250px;
+  overflow: auto;
+  padding-left: 20px;
+}
+.citation-source-info {
+  overflow-wrap: anywhere;
+}
+.attachment-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  min-width: 0;
+}
+.attachment-card > svg {
+  flex: 0 0 auto;
+  margin-top: 3px;
+  color: var(--muted);
+}
+.attachment-card-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+.attachment-card-body strong,
+.attachment-card-body small {
+  overflow-wrap: anywhere;
+}
+.attachment-card-body small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.attachment-card-body progress {
+  width: 100%;
+  height: 5px;
+  accent-color: var(--accent);
+}
+.attachment-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 190px;
+}
+.attachment-card-actions .button {
+  padding: 4px 7px;
+  font-size: 12px;
+}
+.attachment-vision-choice {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+.attachment-vision-choice input,
+.attachment-library-item input,
+.attachment-directory-entry input {
+  width: auto;
+  margin: 0;
+}
+.attachment-vision-note {
+  font-size: 12px;
+  margin: 2px 0;
+}
+.attachment-warning {
+  color: var(--warning, var(--muted));
+}
+.attachment-library summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 5px 0;
+}
+.attachment-library-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+.attachment-library-item label {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-width: 0;
+}
+.attachment-library-item label span {
+  display: grid;
+  overflow-wrap: anywhere;
+}
+.attachment-library-item small {
+  color: var(--muted);
+}
+.attachment-preview-summary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.attachment-range-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+.attachment-range-grid label {
+  display: grid;
+  gap: 5px;
+}
+.attachment-directory {
+  display: grid;
+  max-height: 320px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.attachment-directory-entry {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.attachment-directory-entry span {
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.attachment-directory-entry small {
+  color: var(--muted);
+}
+.attachment-content {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+.attachment-content section strong {
+  color: var(--muted);
+  font-size: 12px;
+}
+.attachment-content pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 10px;
+  background: var(--surface-raised);
+  max-height: 500px;
+  overflow-y: auto;
+}
+.attachment-image-preview {
+  margin: 12px 0;
+  text-align: center;
+}
+.attachment-image-preview img {
+  max-width: 100%;
+  max-height: 520px;
+  object-fit: contain;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.attachment-assets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 10px 0;
+}
+.message-attachments {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+}
+.composer-shell.attachment-dragging {
+  outline: 2px dashed var(--accent);
+  outline-offset: 5px;
+  border-radius: 9px;
+}
+.attachment-draft-note {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 5px 0;
+}
+.attachment-environment {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.attachment-environment summary {
+  cursor: pointer;
+}
+.attachment-library-item {
+  flex-wrap: wrap;
+}
+.attachment-library-item > label {
+  min-width: 0;
+  flex: 1 1 200px;
+  overflow-wrap: anywhere;
+}
+@media (max-height: 650px) {
+  .attachment-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    margin: 2px 0;
+  }
+  .attachment-panel > * {
+    grid-column: 1 / -1;
+  }
+  .attachment-panel > .attachment-library:not([open]),
+  .attachment-panel > .attachment-environment:not([open]) {
+    grid-column: auto;
+  }
+  .attachment-panel .attachment-environment {
+    margin-top: 0;
+  }
+  .attachment-panel summary {
+    padding: 1px 0;
+  }
+}
+@media (max-width: 640px) {
+  .attachment-card {
+    flex-wrap: wrap;
+  }
+  .attachment-card-body {
+    flex-basis: calc(100% - 30px);
+  }
+  .attachment-card-actions {
+    max-width: none;
+    margin-left: 26px;
+  }
+  .attachment-preview-summary {
+    align-items: flex-start;
+  }
+}

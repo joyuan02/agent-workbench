@@ -1,0 +1,255 @@
+.access-page .inline-tabs {
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.access-layout {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.access-subjects {
+  display: grid;
+  gap: 5px;
+  position: sticky;
+  top: 0;
+}
+.access-subjects input {
+  margin-bottom: 8px;
+}
+.access-subjects button {
+  padding: 12px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.access-subjects button.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.access-editor {
+  padding: 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  min-width: 0;
+}
+.access-rule-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.access-rule {
+  border-bottom: 1px solid var(--border);
+  padding: 13px 0;
+}
+.access-rule-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+}
+.access-rule-heading strong {
+  font-size: 13px;
+}
+.access-rule-heading select {
+  width: 150px;
+  flex: 0 0 150px;
+  font-size: 13px;
+}
+.access-rule details {
+  margin-top: 10px;
+}
+.access-rule summary,
+.access-section > summary {
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+  margin-bottom: 12px;
+}
+.access-selections {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  margin: 12px 0;
+  min-width: 0;
+}
+.access-selections legend {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 0 5px;
+}
+.access-selections > div {
+  max-height: 180px;
+  overflow: auto;
+  display: grid;
+  gap: 9px;
+}
+.access-selections label,
+.access-check {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.access-selections input[type="search"] {
+  margin-bottom: 12px;
+}
+.access-selections input[type="checkbox"],
+.access-check input {
+  flex-shrink: 0;
+}
+.access-section {
+  margin-top: 20px;
+}
+.access-section > summary {
+  font-size: 13px;
+  color: inherit;
+}
+.access-section > small {
+  display: block;
+  margin-top: 10px;
+  color: var(--muted);
+}
+.access-save {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+}
+.access-save > span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.access-general {
+  max-width: 600px;
+  background: var(--surface);
+  padding: 24px;
+  border-radius: 12px;
+}
+.access-operation {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  margin: 10px 0;
+}
+.access-operation.state-pending {
+  border-color: var(--warning);
+  background: var(--warning-soft);
+}
+.access-operation > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+.access-operation strong {
+  font-size: 13px;
+}
+.access-operation span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.access-operation p {
+  font-size: 12px;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.access-operation footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.access-operation footer small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.access-operation footer button {
+  font-size: 12px;
+  padding: 6px 10px;
+}
+.access-change {
+  border-top: 1px solid var(--border);
+  padding: 18px 0;
+}
+.access-change > p {
+  font-size: 12px;
+}
+.access-change details {
+  margin-top: 12px;
+}
+.access-change summary {
+  cursor: pointer;
+  font-size: 13px;
+}
+.access-diff {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+}
+.access-diff > div {
+  min-width: 0;
+  flex: 1;
+}
+.access-diff pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 260px;
+  overflow: auto;
+  background: var(--surface);
+  border-radius: 6px;
+  padding: 12px;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.access-reason {
+  font-size: 13px;
+}
+.access-audit article {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.access-audit article > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13px;
+}
+.access-audit time,
+.access-audit p {
+  color: var(--muted);
+  font-size: 12px;
+}
+.access-audit p {
+  margin: 8px 0;
+}
+@media (max-width: 850px) {
+  .access-layout {
+    grid-template-columns: 1fr;
+  }
+  .access-subjects {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    max-height: 180px;
+    overflow: auto;
+  }
+  .access-subjects input {
+    flex-basis: 100%;
+  }
+  .access-editor {
+    padding: 16px;
+  }
+  .access-diff {
+    flex-direction: column;
+  }
+}

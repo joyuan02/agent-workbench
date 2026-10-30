@@ -1,0 +1,148 @@
+.skill-heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.skill-import-modes {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--border);
+}
+.skill-import-modes button,
+.skill-detail-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  padding: 11px 16px;
+  cursor: pointer;
+}
+.skill-import-modes button.active,
+.skill-detail-tabs button.active {
+  border-bottom-color: var(--accent);
+  color: inherit;
+}
+.skill-import-selection,
+.skill-import-limits,
+.skill-source {
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.skill-import-selection {
+  margin: -7px 0 18px;
+}
+.skill-import-result > p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.skill-import-result ul {
+  list-style: none;
+  padding: 0;
+  max-height: 380px;
+  overflow: auto;
+}
+.skill-import-result li {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.skill-import-result small {
+  color: var(--muted);
+}
+.skill-detail-tabs {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.skill-detail-tabs span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.skill-detail-body {
+  display: flex;
+  gap: 22px;
+  align-items: flex-start;
+}
+.skill-file-list {
+  flex: 0 0 220px;
+  min-width: 0;
+  max-height: 470px;
+  overflow: auto;
+}
+.skill-file-list > div {
+  display: flex;
+  border-radius: 6px;
+}
+.skill-file-list > div.active {
+  background: var(--surface-raised);
+}
+.skill-file-list > div > button:first-child {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  padding: 9px 4px;
+  cursor: pointer;
+  color: inherit;
+  font-size: 12px;
+}
+.skill-file-list span {
+  overflow-wrap: anywhere;
+}
+.skill-file-list svg {
+  flex-shrink: 0;
+}
+.skill-file-content {
+  flex: 1;
+  min-width: 0;
+  max-height: 520px;
+  overflow: auto;
+}
+.skill-file-content pre {
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.skill-file-content > h3 {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .skill-detail-body {
+    flex-direction: column;
+  }
+  .skill-file-list {
+    flex-basis: auto;
+    max-height: 180px;
+    width: 100%;
+  }
+  .skill-file-content {
+    width: 100%;
+  }
+}
+
+.skill-metadata {
+  font-size: 12px;
+  margin-bottom: 14px;
+}
+.skill-metadata pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 180px;
+  overflow: auto;
+  color: var(--muted);
+}

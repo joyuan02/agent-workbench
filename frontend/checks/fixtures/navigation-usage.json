@@ -1,0 +1,37 @@
+[
+  {
+    "prompt_tokens": 5449,
+    "completion_tokens": 144,
+    "total_tokens": 5593,
+    "prompt_tokens_details": {
+      "cache_write_tokens": 5376
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 106
+    }
+  },
+  {
+    "prompt_tokens": 8840,
+    "completion_tokens": 757,
+    "total_tokens": 9597,
+    "prompt_tokens_details": {
+      "cached_tokens": 5376,
+      "cache_write_tokens": 3328
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 119
+    }
+  },
+  {
+    "prompt_tokens": 9740,
+    "completion_tokens": 87,
+    "total_tokens": 9827,
+    "prompt_tokens_details": {
+      "cached_tokens": 5120,
+      "cache_write_tokens": 4608
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 8
+    }
+  }
+]

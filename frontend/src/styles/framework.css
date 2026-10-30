@@ -1,0 +1,82 @@
+.capability-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.capability-catalog {
+  display: grid;
+  gap: 12px;
+}
+.capability-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.capability-row strong {
+  margin-right: 12px;
+}
+.capability-row p {
+  margin: 8px 0;
+  color: var(--muted);
+}
+.task-step-editor {
+  margin: 14px 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.step-dependency,
+.skill-override {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+}
+.step-dependency label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.skill-override select {
+  max-width: 180px;
+}
+.execution-options .muted {
+  display: block;
+  margin-bottom: 12px;
+}
+.navigation-cards {
+  margin: 10px 0;
+}
+.navigation-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  max-width: 100%;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.navigation-card strong,
+.navigation-card small {
+  display: block;
+}
+.execution-navigation {
+  padding: 10px 14px 0;
+}
+.navigation-unavailable,
+.navigation-query-error {
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.navigation-card small {
+  color: var(--muted);
+  font-weight: normal;
+  margin-top: 4px;
+}

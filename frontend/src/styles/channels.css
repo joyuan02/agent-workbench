@@ -1,0 +1,178 @@
+.channel-intro {
+  display: flex;
+  gap: 14px;
+  padding: 20px 24px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 24px;
+  background: var(--surface);
+  align-items: flex-start;
+}
+.channel-intro > svg {
+  color: var(--accent);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.channel-intro strong {
+  font-size: 14px;
+}
+.channel-intro p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  line-height: 1.7;
+  font-size: 13px;
+}
+.channel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 20px;
+}
+.channel-card {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  min-width: 0;
+  border-radius: 8px;
+  padding: 24px;
+}
+.channel-card-heading {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.channel-card-heading .quiet-tag {
+  margin-left: auto;
+}
+.channel-logo {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: var(--surface-raised);
+  border-radius: 8px;
+  color: var(--accent);
+}
+.channel-logo.openai {
+  background: var(--surface-raised);
+  color: var(--text);
+}
+.channel-logo.qwen {
+  background: var(--surface-raised);
+  color: var(--muted);
+}
+.channel-card h3 {
+  margin: 0 0 7px;
+  font-size: 18px;
+}
+.channel-card > .muted {
+  font-size: 12px;
+  margin: 0 0 20px;
+}
+.channel-enabled {
+  padding: 4px 8px;
+  background: var(--surface-raised);
+  color: var(--muted);
+  border-radius: 5px;
+  font-size: 12px;
+}
+.channel-enabled.enabled {
+  color: var(--success);
+  background: var(--success-soft);
+}
+.channel-facts {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  font-size: 13px;
+}
+.channel-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+}
+.channel-facts dt {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.channel-facts dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.channel-endpoint {
+  border-radius: 6px;
+  padding: 10px;
+  overflow-wrap: anywhere;
+  margin: 18px 0;
+  font:
+    12px/1.7 "Cascadia Code",
+    Consolas,
+    monospace;
+  background: var(--canvas);
+}
+.channel-test-result {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.channel-test-result > svg {
+  flex-shrink: 0;
+}
+.channel-test-result.passed {
+  color: var(--success);
+}
+.channel-test-result small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 5px;
+}
+.channel-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+  margin-top: 15px;
+}
+.channel-switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin: 8px 0 22px;
+  font-size: 13px;
+}
+.channel-switches label,
+.inline-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.channel-advanced {
+  border-top: 1px solid var(--border);
+  padding: 15px 0;
+  margin: 10px 0;
+}
+.channel-advanced summary {
+  cursor: pointer;
+  font-size: 13px;
+  padding-bottom: 15px;
+}
+.channel-advanced .inline-check {
+  font-size: 13px;
+}
+.channel-advanced > p {
+  font-size: 12px;
+}
+
+.preview-channel {
+  display: block;
+  margin: 5px 0;
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
