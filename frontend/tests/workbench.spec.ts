@@ -42,7 +42,7 @@ test("workspace is created freely without a collaboration template", async ({
   await createAgent(request, name);
   await page.goto("/");
   await page
-    .getByRole("button", { name: "新建工作区", exact: true })
+    .getByRole("button", { name: "新建任务", exact: true })
     .first()
     .click();
   const title = "自由任务" + Date.now();

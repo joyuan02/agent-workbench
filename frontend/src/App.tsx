@@ -83,6 +83,7 @@ export default function App() {
     setPage(location.kind);
   };
   const [agentTab, setAgentTab] = useState("agents");
+  const [configureAgentId, setConfigureAgentId] = useState<string | null>(null);
   const [runtimeTab, setRuntimeTab] = useState("connections");
   const [runId, setRunId] = useState<string | null>(null);
   const [previousPage, setPreviousPage] = useState<Page>("workspace");
@@ -99,6 +100,23 @@ export default function App() {
   }>();
   const health = useQuery<Health>("/health", 5000);
   const agents = useQuery<Agent[]>("/agents", 10000);
+  useEffect(() => {
+    const configure = async (event: Event) => {
+      const identity = (event as CustomEvent).detail?.agentId;
+      if (typeof identity !== "string") return;
+      try {
+        await agents.refreshNow();
+        setConfigureAgentId(identity);
+        setAgentTab("agents");
+        setPage("agents");
+      } catch {
+        setError("无法读取最新智能体配置，请稍后重试。");
+      }
+    };
+    window.addEventListener("workbench-configure-agent", configure);
+    return () =>
+      window.removeEventListener("workbench-configure-agent", configure);
+  }, [agents.refreshNow]);
   const openRun = (id: string) => {
     setRunId(id);
     setRuntimeTab("runs");
@@ -256,6 +274,8 @@ export default function App() {
                 </div>
                 {agentTab === "agents" ? (
                   <AgentsPage
+                    configureAgentId={configureAgentId}
+                    onConfigured={() => setConfigureAgentId(null)}
                     agents={agents.data ?? []}
                     onRefresh={agents.refresh}
                     liveReady={health.data?.legacy_live_ready ?? false}

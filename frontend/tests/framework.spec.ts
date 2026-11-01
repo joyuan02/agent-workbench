@@ -10,7 +10,7 @@ test("custom task steps save in preparation and run without a built-in role", as
   const name = "自由框架任务" + stamp;
   await page.goto("/");
   await page
-    .getByRole("button", { name: "新建工作区", exact: true })
+    .getByRole("button", { name: "新建任务", exact: true })
     .first()
     .click();
   const dialog = page.getByRole("dialog");

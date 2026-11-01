@@ -9,7 +9,7 @@ test("new task defaults to automatic execution and limits are optional", async (
   const owner = await createAgent(request, "自动负责人" + Date.now());
   await page.goto("/");
   await page
-    .getByRole("button", { name: "新建工作区", exact: true })
+    .getByRole("button", { name: "新建任务", exact: true })
     .first()
     .click();
   await page.getByLabel("名称", { exact: true }).fill("默认自动" + Date.now());

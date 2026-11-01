@@ -15,6 +15,8 @@ import {
   Search,
   Settings2,
   X,
+  Layers,
+  Folder,
 } from "lucide-react";
 import { useQuery } from "../hooks";
 import { ErrorNote, Markdown } from "../components/ui";
@@ -48,11 +50,25 @@ export function ProjectWorkspacePage({
   const [projectId, setProjectId] = useState(() =>
     saved("workbench-project", "all"),
   );
-  const [view, setView] = useState<"board" | "task" | "experiments">(
-    () =>
-      saved("workbench-workspace-view", selectedId ? "task" : "board") as
-        "board" | "task" | "experiments",
+  const [view, setView] = useState<"board" | "list" | "task" | "experiments">(
+    () => {
+      const previous = saved(
+        "workbench-workspace-view",
+        selectedId ? "task" : "board",
+      );
+      return (
+        ["board", "list", "experiments"].includes(previous) ||
+        (previous === "task" && selectedId)
+          ? previous
+          : "board"
+      ) as "board" | "list" | "task" | "experiments";
+    },
   );
+  const [navCollapsed, setNavCollapsed] = useState(
+    () => saved("workbench-project-sidebar", "open") === "closed",
+  );
+  const [experimentCreate, setExperimentCreate] = useState(0);
+  const [experimentReady, setExperimentReady] = useState(false);
   const [filter, setFilter] = useState<"active" | "archived" | "deleted">(
     "active",
   );
@@ -98,7 +114,9 @@ export function ProjectWorkspacePage({
   if (owner) parameters.set("owner", owner);
   if (executionStatus) parameters.set("execution_status", executionStatus);
   const tasks = useQuery<SearchPage>(
-    "/task-search?" + parameters.toString(),
+    view === "board" || view === "experiments"
+      ? null
+      : "/task-search?" + parameters.toString(),
     5000,
   );
   const rows = tasks.data?.items ?? [];
@@ -121,12 +139,16 @@ export function ProjectWorkspacePage({
   }, [projectId, query, stage, owner, executionStatus, filter, allSearch]);
   useEffect(() => {
     try {
+      sessionStorage.setItem(
+        "workbench-project-sidebar",
+        navCollapsed ? "closed" : "open",
+      );
       sessionStorage.setItem("workbench-project", projectId);
       sessionStorage.setItem("workbench-workspace-view", view);
     } catch {
       /* In-memory navigation remains available. */
     }
-  }, [projectId, view]);
+  }, [projectId, view, navCollapsed]);
   useEffect(() => {
     if (requestedView) setView(requestedView.view);
   }, [requestedView]);
@@ -263,10 +285,123 @@ export function ProjectWorkspacePage({
   const roots = tree
     ? rows.filter((c) => !rows.some((p) => p.issue_id === c.parent_issue_id))
     : rows;
+  const chooseProject = (identity: string) => {
+    setProjectId(identity);
+    setAllSearch(false);
+    setOffset(0);
+    if (view !== "experiments") setView("board");
+    closeList();
+  };
+  const boardParameters = new URLSearchParams(parameters);
+  boardParameters.set("offset", "0");
+  const filterCount =
+    Number(!!stage) +
+    Number(!!owner) +
+    Number(!!executionStatus) +
+    Number(filter !== "active") +
+    Number(allSearch);
+  const projectLinks = (
+    <nav className="project-links" aria-label="项目">
+      {[
+        {
+          id: "all",
+          title: "全部项目",
+          task_count: undefined,
+          archived: false,
+        },
+        {
+          id: "unassigned",
+          title: "未归类",
+          task_count: undefined,
+          archived: false,
+        },
+        ...(projects.data ?? []),
+      ].map((p) => (
+        <button
+          key={p.id}
+          data-project-id={p.id}
+          aria-current={projectId === p.id ? "page" : undefined}
+          className={projectId === p.id ? "active" : ""}
+          onClick={() => chooseProject(p.id)}
+        >
+          <span className="project-nav-symbol" aria-hidden="true">
+            {p.id === "all" ? <Layers size={16} /> : <Folder size={16} />}
+          </span>
+          <span>
+            {p.title}
+            {p.archived ? " · 已归档" : ""}
+          </span>
+          {p.task_count !== undefined && <small>{p.task_count}</small>}
+        </button>
+      ))}
+    </nav>
+  );
+  const taskRows = (
+    <>
+      {selected.size > 0 && (
+        <div className="task-bulk-toolbar">
+          <span>已选 {selected.size} 项</span>
+          <button onClick={() => setMoving(true)}>归入项目</button>
+          <button onClick={() => setSelected(new Set())}>清空</button>
+        </div>
+      )}
+      <div className="conversation-list-items task-tree">
+        {query &&
+          tasks.data?.ancestors
+            .filter((a) => !rows.some((r) => r.id === a.id))
+            .map((a) => (
+              <button
+                className="search-ancestor"
+                key={a.id}
+                onClick={() => open(a.id)}
+              >
+                父任务：{a.task_code} {a.title}
+              </button>
+            ))}
+        {roots.map((r) => renderRow(r))}
+        {!rows.length && !tasks.loading && (
+          <p className="quiet-empty">当前筛选没有任务</p>
+        )}
+        {tasks.loading && !rows.length && (
+          <p className="quiet-empty">正在读取任务…</p>
+        )}
+      </div>
+      <div className="project-pagination">
+        <button
+          disabled={offset === 0}
+          onClick={() => setOffset((o) => Math.max(0, o - 60))}
+        >
+          上一页
+        </button>
+        <small>
+          {tasks.data?.total ?? 0} 项 · 本页 {rows.length}
+        </small>
+        <button
+          disabled={offset + 60 >= (tasks.data?.total ?? 0)}
+          onClick={() => setOffset((o) => o + 60)}
+        >
+          下一页
+        </button>
+      </div>
+    </>
+  );
+  const searchField = (
+    <label className="list-search">
+      <Search size={15} />
+      <input
+        aria-label="搜索任务"
+        placeholder="搜索任务或 MAC 编号"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
+    </label>
+  );
   return (
     <div
       className={
-        "workspace-layout project-workbench" + (listOpen ? " list-open" : "")
+        "workspace-layout project-workbench" +
+        (listOpen ? " list-open" : "") +
+        (navCollapsed ? " side-collapsed" : "")
       }
     >
       <button
@@ -302,276 +437,300 @@ export function ProjectWorkspacePage({
           >
             <FolderPlus size={18} />
           </button>
-          <button
-            className="icon-button"
-            aria-label="新建工作区"
-            title="新建任务"
-            onClick={newTask}
-          >
-            <Plus size={19} />
-          </button>
-        </div>
-        <div className="project-selector-row">
-          <select
-            aria-label="筛选项目"
-            value={projectId}
-            onChange={(e) => {
-              setProjectId(e.target.value);
-              if (view !== "experiments") setView("board");
-              setSearch("");
-            }}
-          >
-            <option value="all">全部项目</option>
-            <option value="unassigned">未归类</option>
-            {projects.data?.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.title}
-                {p.archived ? " · 已归档" : ""}
-              </option>
-            ))}
-          </select>
-          {chosen && (
+          {view === "task" && (
             <button
               className="icon-button"
-              aria-label="编辑项目"
-              title="编辑项目"
-              onClick={() => setProjectEditor(chosen)}
+              aria-label="新建任务"
+              onClick={newTask}
             >
-              <Settings2 size={16} />
+              <Plus size={18} />
             </button>
           )}
         </div>
-        <div className="workspace-view-switch">
-          <button
-            className={view !== "experiments" ? "active" : ""}
-            onClick={() => setView("board")}
-          >
-            任务
-          </button>
-          <button
-            className={view === "experiments" ? "active" : ""}
-            onClick={() => {
-              setView("experiments");
-              closeList();
-            }}
-          >
-            <FlaskConical size={14} />
-            场景实验
-          </button>
-        </div>
-        <label className="list-search">
-          <Search size={15} />
-          <input
-            aria-label="搜索会话"
-            placeholder="搜索标题或 MAC 编号"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </label>
-        {search && (
-          <label className="check-row project-search-all">
-            <input
-              type="checkbox"
-              checked={allSearch}
-              onChange={(e) => setAllSearch(e.target.checked)}
-            />
-            在全部项目中搜索
-          </label>
+        {view === "task" ? (
+          <>
+            <details className="project-switcher">
+              <summary>切换项目</summary>
+              {projectLinks}
+            </details>
+            {searchField}
+            <button
+              className="board-entry"
+              onClick={() => {
+                setView("board");
+                closeList();
+              }}
+            >
+              返回任务看板
+            </button>
+            {taskRows}
+          </>
+        ) : (
+          projectLinks
         )}
-        <div className="list-filter">
+        <ErrorNote
+          message={
+            projects.error || (view === "task" ? tasks.error : undefined)
+          }
+        />
+      </aside>
+      <div className={"project-main" + (view === "task" ? " task-open" : "")}>
+        {view === "task" && (
           <button
-            className={filter === "active" ? "active" : ""}
-            onClick={() => setFilter("active")}
+            className="icon-button project-task-toggle"
+            aria-label={navCollapsed ? "展开项目导航" : "收起项目导航"}
+            onClick={() => setNavCollapsed((v) => !v)}
           >
-            当前任务
+            <PanelLeft size={18} />
           </button>
-          <button
-            className={filter === "archived" ? "active" : ""}
-            onClick={() => setFilter("archived")}
-          >
-            已归档
-          </button>
-          <button
-            className={filter === "deleted" ? "active" : ""}
-            onClick={() => {
-              setFilter("deleted");
+        )}
+        {view !== "task" && (
+          <>
+            <header className="project-overview-heading">
+              <button
+                className="icon-button project-nav-toggle"
+                aria-label={navCollapsed ? "展开项目导航" : "收起项目导航"}
+                onClick={() => setNavCollapsed((v) => !v)}
+              >
+                <PanelLeft size={18} />
+              </button>
+              <div className="project-heading-title">
+                <small>
+                  工作区 / {allSearch && query ? "跨项目搜索" : "项目"}
+                </small>
+                <h1>
+                  {chosen?.title ??
+                    (projectId === "unassigned" ? "未归类任务" : "全部项目")}
+                </h1>
+                {chosen?.archived && (
+                  <span className="quiet-tag">项目已归档</span>
+                )}
+              </div>
+              {chosen && (
+                <button
+                  className="icon-button"
+                  aria-label="编辑项目"
+                  onClick={() => setProjectEditor(chosen)}
+                >
+                  <Settings2 size={16} />
+                </button>
+              )}
+              <button
+                className="button primary project-create"
+                disabled={
+                  (view === "experiments" && !experimentReady) ||
+                  (view !== "experiments" && !!chosen?.archived)
+                }
+                onClick={
+                  view === "experiments"
+                    ? () => setExperimentCreate((v) => v + 1)
+                    : newTask
+                }
+              >
+                <Plus size={16} />
+                {view === "experiments" ? "新建实验" : "新建任务"}
+              </button>
+            </header>
+            <div className="project-toolbar">
+              <nav className="project-view-tabs" aria-label="项目视图">
+                {(
+                  [
+                    ["board", "看板"],
+                    ["list", "列表"],
+                    ["experiments", "场景实验"],
+                  ] as const
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    className={view === id ? "active" : ""}
+                    aria-pressed={view === id}
+                    onClick={() => {
+                      setView(id);
+                      closeList();
+                    }}
+                  >
+                    {id === "experiments" && <FlaskConical size={14} />}
+                    {label}
+                  </button>
+                ))}
+              </nav>
+              {view !== "experiments" && searchField}
+              {view !== "experiments" && (
+                <details
+                  className="project-filter-options"
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") {
+                      e.currentTarget.open = false;
+                      e.currentTarget.querySelector("summary")?.focus();
+                      e.stopPropagation();
+                    }
+                  }}
+                >
+                  <summary>
+                    筛选{filterCount ? ` (${filterCount})` : ""}
+                  </summary>
+                  <div className="project-filter-fields">
+                    <label>
+                      任务范围
+                      <select
+                        aria-label="任务范围"
+                        value={filter}
+                        onChange={(e) =>
+                          setFilter(e.target.value as typeof filter)
+                        }
+                      >
+                        <option value="active">当前任务</option>
+                        <option value="archived">已归档</option>
+                        <option value="deleted">已删除</option>
+                      </select>
+                    </label>
+                    <label>
+                      阶段
+                      <select
+                        aria-label="按阶段筛选"
+                        value={stage}
+                        onChange={(e) => setStage(e.target.value)}
+                      >
+                        <option value="">全部阶段</option>
+                        <option value="prepare">准备</option>
+                        <option value="running">运行中</option>
+                        <option value="review">人工审查</option>
+                        <option value="completed">已完成</option>
+                      </select>
+                    </label>
+                    <label>
+                      负责人
+                      <select
+                        aria-label="筛选负责人"
+                        value={owner}
+                        onChange={(e) => setOwner(e.target.value)}
+                      >
+                        <option value="">全部负责人</option>
+                        {agents.map((a) => (
+                          <option key={a.id} value={a.id}>
+                            {a.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      执行状态
+                      <select
+                        aria-label="筛选执行状态"
+                        value={executionStatus}
+                        onChange={(e) => setExecutionStatus(e.target.value)}
+                      >
+                        <option value="">全部执行状态</option>
+                        <option value="queued">排队中</option>
+                        <option value="running">运行中</option>
+                        <option value="paused">已暂停</option>
+                        <option value="failed">失败</option>
+                        <option value="cancelled">已取消</option>
+                        <option value="succeeded">本轮已结束</option>
+                      </select>
+                    </label>
+                    <label className="check-row">
+                      <input
+                        type="checkbox"
+                        checked={allSearch}
+                        onChange={(e) => setAllSearch(e.target.checked)}
+                      />
+                      在全部项目中搜索
+                    </label>
+                    <label className="check-row">
+                      <input
+                        type="checkbox"
+                        checked={tree}
+                        onChange={(e) => setTree(e.target.checked)}
+                      />
+                      按父子层级显示
+                    </label>
+                    {filterCount > 0 && (
+                      <button
+                        className="button secondary"
+                        onClick={() => {
+                          setStage("");
+                          setOwner("");
+                          setExecutionStatus("");
+                          setFilter("active");
+                          setAllSearch(false);
+                        }}
+                      >
+                        清除筛选
+                      </button>
+                    )}
+                  </div>
+                </details>
+              )}
+            </div>
+          </>
+        )}
+        {view === "task" && selectedId ? (
+          <ConversationPane
+            key={selectedId}
+            id={selectedId}
+            agents={agents}
+            conversations={rows}
+            quote={quote}
+            onQuoteUsed={clearQuote}
+            onChanged={refresh}
+            onBranch={(message) => {
+              setBranch(message);
+              setParentIssue(selectedTask.data?.issue_id ?? null);
+              setCreating(true);
             }}
-          >
-            已删除
-          </button>
-        </div>
-        <details className="project-filter-options">
-          <summary>筛选与显示</summary>
-          <select
-            aria-label="按阶段筛选"
-            value={stage}
-            onChange={(e) => setStage(e.target.value)}
-          >
-            <option value="">全部阶段</option>
-            <option value="prepare">准备中</option>
-            <option value="running">运行中</option>
-            <option value="review">待审查</option>
-            <option value="completed">已完成</option>
-          </select>
-          <select
-            aria-label="筛选负责人"
-            value={owner}
-            onChange={(e) => setOwner(e.target.value)}
-          >
-            <option value="">全部负责人</option>
-            {agents.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="筛选执行状态"
-            value={executionStatus}
-            onChange={(e) => setExecutionStatus(e.target.value)}
-          >
-            <option value="">全部执行状态</option>
-            <option value="queued">排队中</option>
-            <option value="running">运行中</option>
-            <option value="paused">已暂停</option>
-            <option value="failed">失败</option>
-            <option value="cancelled">已取消</option>
-            <option value="succeeded">本轮已结束</option>
-          </select>
-          <label className="check-row">
-            <input
-              type="checkbox"
-              checked={tree}
-              onChange={(e) => setTree(e.target.checked)}
-            />
-            按父子层级显示
-          </label>
-        </details>
-        {selected.size > 0 && (
-          <div className="task-bulk-toolbar">
-            <span>已选 {selected.size} 项</span>
-            <button onClick={() => setMoving(true)}>归入项目</button>
-            <button onClick={() => setSelected(new Set())}>清空</button>
+            onOpenRun={onOpenRun}
+            onOpenTask={onOpenTask}
+            focus={focus}
+            onRestored={() => {
+              setFilter("active");
+              refresh();
+            }}
+          />
+        ) : (
+          <div className="project-canvas">
+            {view === "experiments" ? (
+              <ExperimentCenterPage
+                projectId={projectId}
+                onOpenTask={onOpenTask}
+                focus={experimentFocus}
+                embedded
+                createRequest={experimentCreate}
+                onReady={setExperimentReady}
+              />
+            ) : (
+              <>
+                <ErrorNote message={tasks.error} />
+                {chosen?.background && (
+                  <details className="project-overview-background">
+                    <summary>项目背景 · v{chosen.revision}</summary>
+                    <Markdown content={chosen.background} />
+                  </details>
+                )}
+                {view === "list" ? (
+                  <section className="project-task-list" aria-label="任务列表">
+                    {taskRows}
+                  </section>
+                ) : (
+                  <TaskBoard
+                    key={boardParameters.toString()}
+                    compact
+                    query={boardParameters.toString()}
+                    tasks={[]}
+                    allTasks={[]}
+                    agents={agents}
+                    onChanged={refresh}
+                    onDelete={setDeleting}
+                    onCreate={newTask}
+                    onOpen={open}
+                    readOnly={filter !== "active"}
+                  />
+                )}
+              </>
+            )}
           </div>
         )}
-        <button
-          className={"board-entry " + (view === "board" ? "selected" : "")}
-          onClick={() => {
-            setView("board");
-            closeList();
-          }}
-        >
-          任务看板
-        </button>
-        <ErrorNote message={tasks.error ?? projects.error} />
-        <div className="conversation-list-items task-tree">
-          {query &&
-            tasks.data?.ancestors
-              .filter((a) => !rows.some((r) => r.id === a.id))
-              .map((a) => (
-                <button
-                  className="search-ancestor"
-                  key={a.id}
-                  onClick={() => open(a.id)}
-                >
-                  父任务：{a.task_code} {a.title}
-                </button>
-              ))}
-          {roots.map((r) => renderRow(r))}
-          {!rows.length && !tasks.loading && (
-            <p className="quiet-empty">当前筛选没有任务</p>
-          )}
-        </div>
-        <div className="project-pagination">
-          <button
-            disabled={offset === 0}
-            onClick={() => setOffset((o) => Math.max(0, o - 60))}
-          >
-            上一页
-          </button>
-          <small>
-            {tasks.data?.total ?? 0} 项 · 本页 {rows.length}
-          </small>
-          <button
-            disabled={offset + 60 >= (tasks.data?.total ?? 0)}
-            onClick={() => setOffset((o) => o + 60)}
-          >
-            下一页
-          </button>
-        </div>
-      </aside>
-      {view === "experiments" ? (
-        <div className="embedded-page">
-          <ExperimentCenterPage
-            projectId={projectId}
-            onOpenTask={onOpenTask}
-            focus={experimentFocus}
-          />
-        </div>
-      ) : view === "task" && selectedId ? (
-        <ConversationPane
-          key={selectedId}
-          id={selectedId}
-          agents={agents}
-          conversations={rows}
-          quote={quote}
-          onQuoteUsed={clearQuote}
-          onChanged={refresh}
-          onBranch={(message) => {
-            setBranch(message);
-            setParentIssue(selectedTask.data?.issue_id ?? null);
-            setCreating(true);
-          }}
-          onOpenRun={onOpenRun}
-          onOpenTask={onOpenTask}
-          focus={focus}
-          onRestored={() => {
-            setFilter("active");
-            refresh();
-          }}
-        />
-      ) : (
-        <div className="project-overview">
-          <header className="project-overview-heading">
-            <div>
-              <h1>
-                {chosen?.title ??
-                  (projectId === "unassigned" ? "未归类任务" : "全部项目")}
-              </h1>
-              <p>
-                {chosen
-                  ? `${chosen.task_count} 个未归档任务`
-                  : `当前筛选共 ${tasks.data?.total ?? 0} 项任务`}
-                {chosen?.archived ? " · 项目已归档" : ""}
-              </p>
-            </div>
-            <button
-              className="button secondary"
-              onClick={() => setView("experiments")}
-            >
-              查看场景实验
-            </button>
-          </header>
-          {chosen?.background && (
-            <details className="project-overview-background">
-              <summary>项目背景 · v{chosen.revision}</summary>
-              <Markdown content={chosen.background} />
-            </details>
-          )}
-          <TaskBoard
-            tasks={rows}
-            allTasks={rows}
-            agents={agents}
-            onChanged={refresh}
-            onDelete={setDeleting}
-            onCreate={newTask}
-            onOpen={open}
-          />
-          <small className="project-page-note">
-            看板展示当前筛选的本页任务。父子关系、执行依赖和任务阶段分别管理。
-          </small>
-        </div>
-      )}
+      </div>
       {projectEditor && (
         <ProjectEditor
           project={projectEditor === "new" ? undefined : projectEditor}

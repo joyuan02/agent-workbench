@@ -23,7 +23,7 @@ test("service connections and task resource scopes save independently of roles",
   ).toBeVisible();
   await page.getByRole("button", { name: "返回", exact: true }).click();
   await page
-    .getByRole("button", { name: "新建工作区", exact: true })
+    .getByRole("button", { name: "新建任务", exact: true })
     .first()
     .click();
   dialog = page.getByRole("dialog");
@@ -114,6 +114,7 @@ test("private task association shows a bounded grant without starting its target
   await page.getByRole("button", { name: "智能体", exact: true }).click();
   const row = page.locator(".role-row").filter({ hasText: agent.name });
   await row.getByRole("button", { name: "私聊", exact: true }).click();
+  await page.getByRole("button", { name: "选项", exact: true }).click();
   await page.getByRole("button", { name: "关联任务", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("搜索任务", { exact: true }).fill(target.task_code);

@@ -138,7 +138,7 @@ for (const mobile of [false, true])
     await page.goto("/");
     await page
       .getByRole("button", {
-        name: mobile ? "新建任务" : "新建工作区",
+        name: "新建任务",
         exact: true,
       })
       .first()

@@ -21,6 +21,24 @@ def task(client, **values):
     return response.json()
 
 
+def test_board_activity_order_keeps_recently_moved_tasks_visible(client):
+    p = project(client)
+    first = task(client, title="Earlier", project_id=p["id"])
+    later = task(client, title="Later", project_id=p["id"])
+    for i, stage in enumerate(["review", "prepare"]):
+        response = client.post(
+            f"/api/conversations/{first['id']}/stage",
+            json={"stage": stage, "expected_revision": first["revision"] + i},
+            headers={"Idempotency-Key": f"board-move-{i}"},
+        )
+        assert response.status_code == 200, response.text
+    query = {"project_id": p["id"], "stage": "prepare", "limit": 1}
+    old = client.get("/api/task-search", params=query).json()
+    board = client.get("/api/task-search", params={**query, "sort": "activity"}).json()
+    assert old["items"][0]["id"] == later["id"]
+    assert board["items"][0]["id"] == first["id"] and board["total"] == 2
+
+
 def test_project_tree_search_and_transactional_subtree_move(client):
     p, other = project(client), project(client, "另一个项目")
     parent = task(client, title="父任务", project_id=p["id"])

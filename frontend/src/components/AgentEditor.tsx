@@ -1,3 +1,4 @@
+import { SkillSelector } from "../skills/SkillSelector";
 import { DeliveryRules } from "./DeliveryRules";
 import { AgentHistory } from "../agents/AgentHistory";
 import type { TaskLocation } from "../conversations/types";
@@ -159,308 +160,339 @@ export function AgentEditor({
           }}
         />
       ) : (
-        <form onSubmit={submit}>
-          <div className="form-grid">
-            <Field label="角色名称">
-              <input
-                required
-                maxLength={100}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="例如：反驳专家"
-              />
-            </Field>
-            <Field label="职责简述">
-              <input
-                maxLength={2000}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="这个角色负责解决什么问题"
-              />
-            </Field>
-          </div>
-          <Field label="角色指令" help="定义职责、判断方法、输出要求与边界。">
-            <MarkdownEditor
-              required
-              rows={6}
-              maxLength={20000}
-              value={config.instructions}
-              onChange={(value) =>
-                setConfig({ ...config, instructions: value })
-              }
-              placeholder="你负责……在证据不足时明确说明……"
-            />
-          </Field>
-          <Field
-            label="SOP"
-            help="支持 Markdown 步骤和多行说明；协作顺序由任务安排控制。"
-          >
-            <MarkdownEditor
-              rows={3}
-              maxLength={20000}
-              value={sop}
-              onChange={(value) => setSop(value)}
-            />
-          </Field>
-          <details className="channel-advanced">
-            <summary>交付检查（可选）</summary>
-            <Field
-              label="必须出现的关键词"
-              help="每行一个，最多12个；只检查文字是否出现，不校验真实性。不填写时仅检查是否有正文。"
-            >
-              <textarea
-                rows={3}
-                value={requirements}
-                onChange={(e) => setRequirements(e.target.value)}
-              />
-            </Field>
-          </details>
-          <DeliveryRules
-            rules={config.delivery_checks ?? []}
-            onChange={(delivery_checks) =>
-              setConfig({ ...config, delivery_checks })
-            }
-          />
-          <div className="form-grid">
-            <Field
-              label="模型连接"
-              help="在“运行时”添加模型 API，再为角色选择。"
-            >
-              <select
-                value={
-                  config.model.provider === "channel"
-                    ? "channel:" + config.model.channel_id
-                    : config.model.provider
+        <form onSubmit={submit} className="agent-config-form">
+          <nav className="agent-section-nav" aria-label="智能体配置分区">
+            {[
+              ["basic", "基本信息"],
+              ["instructions", "指令与 SOP"],
+              ["skills", "Skills"],
+              ["capabilities", "能力与模型"],
+            ].map(([id, label]) => (
+              <button
+                type="button"
+                key={id}
+                onClick={() =>
+                  document
+                    .getElementById("agent-editor-" + id)
+                    ?.scrollIntoView({
+                      block: "start",
+                      behavior: window.matchMedia(
+                        "(prefers-reduced-motion: reduce)",
+                      ).matches
+                        ? "auto"
+                        : "smooth",
+                    })
                 }
-                onChange={(event) => {
-                  const value = event.target.value;
-                  setConfig({
-                    ...config,
-                    model: {
-                      ...config.model,
-                      provider: value.startsWith("channel:")
-                        ? "channel"
-                        : (value as "demo" | "configured"),
-                      channel_id: value.startsWith("channel:")
-                        ? value.slice(8)
-                        : null,
-                      driver_version: null,
-                      driver_options: {},
-                      model: "",
-                    },
-                  });
-                }}
               >
-                <option value="demo">演示模型 · 不产生模型费用</option>
-                {(liveReady || config.model.provider === "configured") && (
-                  <option value="configured">
-                    环境变量中的真实模型{liveReady ? "" : "（尚未配置）"}
-                  </option>
-                )}
-                {adapters.data?.execution_drivers
-                  .filter(
-                    (d) => !["demo", "configured", "channel"].includes(d.id),
-                  )
-                  .map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.name}
+                {label}
+              </button>
+            ))}
+          </nav>
+          <section id="agent-editor-basic" className="agent-editor-section">
+            <h3>基本信息</h3>
+            <div className="form-grid">
+              <Field label="角色名称">
+                <input
+                  required
+                  maxLength={100}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="例如：反驳专家"
+                />
+              </Field>
+              <Field label="职责简述">
+                <input
+                  maxLength={2000}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="这个角色负责解决什么问题"
+                />
+              </Field>
+            </div>
+          </section>
+          <section
+            id="agent-editor-instructions"
+            className="agent-editor-section"
+          >
+            <h3>指令与 SOP</h3>
+            <Field label="角色指令" help="定义职责、判断方法、输出要求与边界。">
+              <MarkdownEditor
+                required
+                rows={6}
+                maxLength={20000}
+                value={config.instructions}
+                onChange={(value) =>
+                  setConfig({ ...config, instructions: value })
+                }
+                placeholder="你负责……在证据不足时明确说明……"
+              />
+            </Field>
+            <Field
+              label="SOP"
+              help="支持 Markdown 步骤和多行说明；协作顺序由任务安排控制。"
+            >
+              <MarkdownEditor
+                rows={3}
+                maxLength={20000}
+                value={sop}
+                onChange={(value) => setSop(value)}
+              />
+            </Field>
+            <details className="channel-advanced">
+              <summary>交付检查（可选）</summary>
+              <Field
+                label="必须出现的关键词"
+                help="每行一个，最多12个；只检查文字是否出现，不校验真实性。不填写时仅检查是否有正文。"
+              >
+                <textarea
+                  rows={3}
+                  value={requirements}
+                  onChange={(e) => setRequirements(e.target.value)}
+                />
+              </Field>
+            </details>
+            <DeliveryRules
+              rules={config.delivery_checks ?? []}
+              onChange={(delivery_checks) =>
+                setConfig({ ...config, delivery_checks })
+              }
+            />
+          </section>
+          <section id="agent-editor-skills" className="agent-editor-section">
+            <h3>Skills</h3>
+            <SkillSelector
+              skills={skills.data ?? []}
+              value={config.skill_version_ids}
+              onChange={(skill_version_ids) =>
+                setConfig({ ...config, skill_version_ids })
+              }
+            />
+          </section>
+          <section
+            id="agent-editor-capabilities"
+            className="agent-editor-section"
+          >
+            <h3>能力与模型</h3>
+            <div className="form-grid">
+              <Field
+                label="模型连接"
+                help="在“运行时”添加模型 API，再为角色选择。"
+              >
+                <select
+                  value={
+                    config.model.provider === "channel"
+                      ? "channel:" + config.model.channel_id
+                      : config.model.provider
+                  }
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    setConfig({
+                      ...config,
+                      model: {
+                        ...config.model,
+                        provider: value.startsWith("channel:")
+                          ? "channel"
+                          : (value as "demo" | "configured"),
+                        channel_id: value.startsWith("channel:")
+                          ? value.slice(8)
+                          : null,
+                        driver_version: null,
+                        driver_options: {},
+                        model: "",
+                      },
+                    });
+                  }}
+                >
+                  <option value="demo">演示模型 · 不产生模型费用</option>
+                  {(liveReady || config.model.provider === "configured") && (
+                    <option value="configured">
+                      环境变量中的真实模型{liveReady ? "" : "（尚未配置）"}
+                    </option>
+                  )}
+                  {adapters.data?.execution_drivers
+                    .filter(
+                      (d) => !["demo", "configured", "channel"].includes(d.id),
+                    )
+                    .map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.name}
+                      </option>
+                    ))}
+                  {channels.data?.map((channel) => (
+                    <option
+                      key={channel.id}
+                      value={"channel:" + channel.id}
+                      disabled={!channel.enabled}
+                    >
+                      {channel.name} · {channel.config.default_model}
+                      {channel.enabled ? "" : "（已停用）"}
                     </option>
                   ))}
-                {channels.data?.map((channel) => (
-                  <option
-                    key={channel.id}
-                    value={"channel:" + channel.id}
-                    disabled={!channel.enabled}
-                  >
-                    {channel.name} · {channel.config.default_model}
-                    {channel.enabled ? "" : "（已停用）"}
-                  </option>
-                ))}
-              </select>
-            </Field>
+                </select>
+              </Field>
+              <Field
+                label="模型名称"
+                help={
+                  selectedChannel
+                    ? "留空使用通道默认模型：" +
+                      selectedChannel.config.default_model
+                    : "留空使用连接的默认模型。"
+                }
+              >
+                <input
+                  value={config.model.model}
+                  onChange={(e) =>
+                    setConfig({
+                      ...config,
+                      model: { ...config.model, model: e.target.value },
+                    })
+                  }
+                  placeholder="可选"
+                />
+              </Field>
+            </div>
+            {driver && (
+              <>
+                <SchemaFields
+                  schema={driver.config_schema}
+                  value={config.model.driver_options ?? {}}
+                  onChange={(driver_options) =>
+                    setConfig({
+                      ...config,
+                      model: { ...config.model, driver_options },
+                    })
+                  }
+                />
+                {driver.kind === "agent_executor" && (
+                  <p className="notice">
+                    完整执行器独立管理局部调用。
+                    {driver.controls?.output_limit !== true
+                      ? "不实施平台 Token 目标硬上限；"
+                      : ""}
+                    {driver.controls?.streaming !== true
+                      ? "当前返回完整事件回执；"
+                      : ""}
+                    {driver.controls?.platform_tools !== true
+                      ? "不接入平台工具，请清空已启用功能；"
+                      : ""}
+                    {driver.controls?.session_resume !== true
+                      ? "恢复仅保留文件与回执，重新调用建立新会话。"
+                      : ""}
+                  </p>
+                )}
+              </>
+            )}
             <Field
-              label="模型名称"
-              help={
-                selectedChannel
-                  ? "留空使用通道默认模型：" +
-                    selectedChannel.config.default_model
-                  : "留空使用连接的默认模型。"
-              }
+              label="启用功能"
+              help="勾选即允许智能体调用；任务只能选择其中的子集，仍需满足运行时和所需资源条件。"
             >
-              <input
-                value={config.model.model}
-                onChange={(e) =>
-                  setConfig({
-                    ...config,
-                    model: { ...config.model, model: e.target.value },
-                  })
+              <CapabilitySelector
+                showRequirements
+                value={config.capability_ids ?? []}
+                onChange={(capability_ids) =>
+                  setConfig({ ...config, capability_ids })
                 }
-                placeholder="可选"
               />
             </Field>
-          </div>
-          {driver && (
-            <>
-              <SchemaFields
-                schema={driver.config_schema}
-                value={config.model.driver_options ?? {}}
-                onChange={(driver_options) =>
-                  setConfig({
-                    ...config,
-                    model: { ...config.model, driver_options },
-                  })
-                }
-              />
-              {driver.kind === "agent_executor" && (
-                <p className="notice">
-                  完整执行器独立管理局部调用。
-                  {driver.controls?.output_limit !== true
-                    ? "不实施平台 Token 目标硬上限；"
-                    : ""}
-                  {driver.controls?.streaming !== true
-                    ? "当前返回完整事件回执；"
-                    : ""}
-                  {driver.controls?.platform_tools !== true
-                    ? "不接入平台工具，请清空已启用功能；"
-                    : ""}
-                  {driver.controls?.session_resume !== true
-                    ? "恢复仅保留文件与回执，重新调用建立新会话。"
-                    : ""}
-                </p>
-              )}
-            </>
-          )}
-          <Field
-            label="启用功能"
-            help="勾选即允许智能体调用；任务只能选择其中的子集，仍需满足运行时和所需资源条件。"
-          >
-            <CapabilitySelector
-              showRequirements
-              value={config.capability_ids ?? []}
-              onChange={(capability_ids) =>
-                setConfig({ ...config, capability_ids })
+            <ErrorNote
+              message={
+                authority.data && !featureAuthorityReady
+                  ? backendUpgradeMessage
+                  : undefined
               }
             />
-          </Field>
-          <ErrorNote
-            message={
-              authority.data && !featureAuthorityReady
-                ? backendUpgradeMessage
-                : undefined
-            }
-          />
-          {authority.error && (
-            <button
-              type="button"
-              className="button secondary"
-              onClick={authority.refresh}
-            >
-              重试读取服务状态
-            </button>
-          )}
-          <div className="form-grid">
-            <Field
-              label="生成 Token 目标"
-              help={
-                profile.data?.max_output_tokens
-                  ? `模型上限 ${outputMaximum} · 上下文 ${profile.data.context_tokens ?? "未知"} · ${profile.data.source ?? "未知来源"}。推理模型的生成额度可能同时涵盖思考与正文。`
-                  : "模型上限尚未配置；平台资源上限为 1,048,576 Token，实际仍受服务限制。"
-              }
-            >
-              <input
-                type="number"
-                min={100}
-                max={outputMaximum}
-                required
-                disabled={driver?.controls?.output_limit === false}
-                value={config.model.max_output_tokens}
-                onChange={(event) =>
-                  setConfig({
-                    ...config,
-                    model: {
-                      ...config.model,
-                      max_output_tokens: Number(event.target.value),
-                    },
-                  })
-                }
-              />
-            </Field>
-            <Field label="Temperature" help="仅在通道允许发送该参数时生效。">
-              <input
-                type="number"
-                min={0}
-                max={2}
-                step={0.1}
-                required
-                value={config.model.temperature}
-                onChange={(event) =>
-                  setConfig({
-                    ...config,
-                    model: {
-                      ...config.model,
-                      temperature: Number(event.target.value),
-                    },
-                  })
-                }
-              />
-            </Field>
-          </div>
-          {outputTooLarge && (
-            <div className="notice">
-              当前目标 {config.model.max_output_tokens} 超过模型上限{" "}
-              {outputMaximum}。
+            {authority.error && (
               <button
                 type="button"
                 className="button secondary"
-                onClick={() =>
-                  setConfig({
-                    ...config,
-                    model: {
-                      ...config.model,
-                      max_output_tokens: outputMaximum,
-                    },
-                  })
-                }
+                onClick={authority.refresh}
               >
-                调整为 {outputMaximum}
+                重试读取服务状态
               </button>
-            </div>
-          )}
-          <ErrorNote
-            message={
-              channels.error || skills.error || profile.error || authority.error
-            }
-          />
-          <div className="field">
-            <span>绑定 Skills</span>
-            <div className="checkbox-list">
-              {skills.data?.map((skill) => (
-                <label key={skill.id}>
+            )}
+            <details className="channel-advanced">
+              <summary>模型高级参数</summary>
+              <div className="form-grid">
+                <Field
+                  label="生成 Token 目标"
+                  help={
+                    profile.data?.max_output_tokens
+                      ? `模型上限 ${outputMaximum} · 上下文 ${profile.data.context_tokens ?? "未知"} · ${profile.data.source ?? "未知来源"}。推理模型的生成额度可能同时涵盖思考与正文。`
+                      : "模型上限尚未配置；平台资源上限为 1,048,576 Token，实际仍受服务限制。"
+                  }
+                >
                   <input
-                    type="checkbox"
-                    checked={config.skill_version_ids.includes(skill.id)}
-                    onChange={(e) =>
+                    type="number"
+                    min={100}
+                    max={outputMaximum}
+                    required
+                    disabled={driver?.controls?.output_limit === false}
+                    value={config.model.max_output_tokens}
+                    onChange={(event) =>
                       setConfig({
                         ...config,
-                        skill_version_ids: e.target.checked
-                          ? [...config.skill_version_ids, skill.id]
-                          : config.skill_version_ids.filter(
-                              (id) => id !== skill.id,
-                            ),
+                        model: {
+                          ...config.model,
+                          max_output_tokens: Number(event.target.value),
+                        },
                       })
                     }
                   />
-                  <span>
-                    {skill.name}
-                    <small>{skill.description}</small>
-                  </span>
-                </label>
-              ))}
-              {!skills.data?.length && (
-                <small>可先创建角色，稍后在 Skill 库添加方法。</small>
-              )}
-            </div>
-          </div>
+                </Field>
+                <Field
+                  label="Temperature"
+                  help="仅在通道允许发送该参数时生效。"
+                >
+                  <input
+                    type="number"
+                    min={0}
+                    max={2}
+                    step={0.1}
+                    required
+                    value={config.model.temperature}
+                    onChange={(event) =>
+                      setConfig({
+                        ...config,
+                        model: {
+                          ...config.model,
+                          temperature: Number(event.target.value),
+                        },
+                      })
+                    }
+                  />
+                </Field>
+              </div>
+            </details>
+            {outputTooLarge && (
+              <div className="notice">
+                当前目标 {config.model.max_output_tokens} 超过模型上限{" "}
+                {outputMaximum}。
+                <button
+                  type="button"
+                  className="button secondary"
+                  onClick={() =>
+                    setConfig({
+                      ...config,
+                      model: {
+                        ...config.model,
+                        max_output_tokens: outputMaximum,
+                      },
+                    })
+                  }
+                >
+                  调整为 {outputMaximum}
+                </button>
+              </div>
+            )}
+            <ErrorNote
+              message={
+                channels.error ||
+                skills.error ||
+                profile.error ||
+                authority.error
+              }
+            />
+          </section>
           {agent && (
             <div className="notice">
               保存后发布 v{agent.revision + 1}

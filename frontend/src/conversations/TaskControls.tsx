@@ -3,6 +3,7 @@ import { ErrorNote, Status } from "../components/ui";
 import type { Agent } from "../types";
 import type { ConversationDetail, TaskStage } from "./types";
 import { taskStages, useTaskStage } from "./taskStages";
+import { TaskStageConfirmation } from "./TaskStageConfirmation";
 import {
   ContinueExecution,
   continuationMessage,
@@ -119,6 +120,7 @@ export function TaskControls({
         </details>
       )}
       <ErrorNote message={control.error} />
+      <TaskStageConfirmation control={control} />
     </div>
   );
 }

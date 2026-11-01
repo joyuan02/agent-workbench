@@ -1,4 +1,4 @@
-import { BookOpen, Fingerprint, Pencil, Trash2 } from "lucide-react";
+import { BookOpen, Fingerprint, Pencil, Trash2, Users } from "lucide-react";
 import type { Skill } from "../types";
 import { DateText } from "../components/ui";
 import { useItemActions } from "../components/ItemActions";
@@ -9,12 +9,14 @@ export function SkillCard({
   onOpen,
   onRename,
   onDelete,
+  onBind,
 }: {
   skill: Skill;
   sameNameCount?: number;
   onOpen: () => void;
   onRename: () => void;
   onDelete: () => void;
+  onBind: () => void;
 }) {
   const actions = useItemActions(skill.name, [
     { label: "查看内容", icon: <BookOpen size={15} />, onSelect: onOpen },
@@ -29,6 +31,7 @@ export function SkillCard({
   return (
     <article
       className="skill-card"
+      data-skill-id={skill.id}
       onContextMenu={actions.onContextMenu}
       onClick={onOpen}
     >
@@ -53,20 +56,43 @@ export function SkillCard({
         )}
         <p>{skill.description}</p>
         <footer>
-          <span
-            title={
-              skill.package_hash
-                ? "完整包指纹：" + skill.package_hash
-                : "正文指纹：" + skill.content_hash
-            }
-          >
-            <Fingerprint size={13} />
-            {skill.package_hash
-              ? "包 " + skill.package_hash.slice(0, 10)
-              : "正文 " + skill.content_hash.slice(0, 10)}
-          </span>
+          {sameNameCount > 1 ? (
+            <span
+              title={
+                skill.package_hash
+                  ? "完整包指纹：" + skill.package_hash
+                  : "正文指纹：" + skill.content_hash
+              }
+            >
+              <Fingerprint size={13} />
+              {skill.package_hash
+                ? "包 " + skill.package_hash.slice(0, 10)
+                : "正文 " + skill.content_hash.slice(0, 10)}
+            </span>
+          ) : (
+            <span>
+              {skill.source.kind === "github"
+                ? "GitHub"
+                : skill.files.length
+                  ? "文件包"
+                  : "自定义方法"}
+            </span>
+          )}
           <DateText value={skill.created_at} />
         </footer>
+      </button>
+      <button
+        className="skill-binding-button"
+        aria-label={"绑定智能体：" + skill.name}
+        onClick={(e) => {
+          e.stopPropagation();
+          onBind();
+        }}
+      >
+        <Users size={15} />
+        {skill.binding_count
+          ? `管理绑定 · ${skill.binding_count} 个智能体`
+          : "绑定智能体"}
       </button>
       {actions.button}
       {actions.popup}

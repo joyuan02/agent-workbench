@@ -1,11 +1,17 @@
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Header, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from workbench.api import session
 from workbench.catalog import lifecycle, service
+from workbench.catalog.bindings import (
+    BindingUpdate,
+    current_agents,
+    describe_bindings,
+    update_bindings,
+)
 from workbench.catalog.models import AgentVersion, SkillVersion
 from workbench.catalog.schemas import (
     CatalogDelete,
@@ -71,14 +77,32 @@ def get_agent_version(version_id: str, db: SessionDep):
 
 @router.get("/skills")
 def list_skills(db: SessionDep):
+    from collections import Counter
+
+    counts = Counter(i for _, v in current_agents(db) for i in set(v.config["skill_version_ids"]))
     return [
-        service.describe_skill(skill)
+        {**service.describe_skill(skill), "binding_count": counts[skill.id]}
         for skill in db.scalars(
             select(SkillVersion)
             .where(SkillVersion.deleted_at.is_(None))
             .order_by(SkillVersion.created_at)
         )
     ]
+
+
+@router.get("/skills/{skill_id}/bindings")
+def skill_bindings(skill_id: str, db: SessionDep):
+    return describe_bindings(db, skill_id)
+
+
+@router.put("/skills/{skill_id}/bindings")
+def save_skill_bindings(
+    skill_id: str,
+    data: BindingUpdate,
+    db: SessionDep,
+    idempotency_key: Annotated[str, Header(min_length=8, max_length=120)],
+):
+    return update_bindings(db, skill_id, data, idempotency_key)
 
 
 @router.post("/skills", status_code=201)

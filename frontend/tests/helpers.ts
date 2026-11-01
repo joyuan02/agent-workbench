@@ -35,6 +35,33 @@ export async function createSpace(
 export async function openSpace(page: Page, title: string) {
   await page.goto("/");
   await expect(page.locator(".workspace-layout")).toBeVisible();
+  const projectViews = page.getByRole("navigation", {
+    name: "项目视图",
+    exact: true,
+  });
+  if (await projectViews.count()) {
+    const toggle = page.getByRole("button", {
+      name: "展开会话列表",
+      exact: true,
+    });
+    if (await toggle.isVisible()) await toggle.click();
+    const all = page.locator('[data-project-id="all"]');
+    if (await all.isVisible()) await all.click();
+    await projectViews
+      .getByRole("button", { name: "列表", exact: true })
+      .click();
+    await page
+      .getByRole("textbox", { name: "搜索任务", exact: true })
+      .fill(title);
+    await page
+      .locator(".project-task-list .conversation-list-open")
+      .filter({ hasText: title })
+      .click();
+    await expect(
+      page.getByRole("heading", { name: title, exact: true }),
+    ).toBeVisible();
+    return;
+  }
   const listToggle = page.getByRole("button", {
     name: "展开会话列表",
     exact: true,

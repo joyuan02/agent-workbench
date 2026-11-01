@@ -135,6 +135,7 @@ def ancestor_chain(db, item):
             ancestors.append(
                 {
                     "id": parent.id,
+                    "issue_id": parent.issue_id,
                     "title": parent.title,
                     "task_code": task_code(current),
                     "project_id": parent.project_id,
@@ -261,6 +262,7 @@ def search_tasks(
     stage=None,
     owner=None,
     execution_status=None,
+    sort="created",
     offset=0,
     limit=60,
 ):
@@ -324,12 +326,19 @@ def search_tasks(
             )
         )
     total = db.scalar(select(func.count()).select_from(statement.subquery()))
-    rows = list(
-        db.scalars(
-            statement.order_by(Conversation.created_at.desc(), Conversation.id)
-            .offset(offset)
-            .limit(limit)
+    order = Conversation.created_at
+    if sort == "activity":
+        from workbench.conversations.models import TaskTransition
+
+        changed = (
+            select(func.max(TaskTransition.created_at))
+            .where(TaskTransition.conversation_id == Conversation.id)
+            .correlate(Conversation)
+            .scalar_subquery()
         )
+        order = func.coalesce(changed, Conversation.created_at)
+    rows = list(
+        db.scalars(statement.order_by(order.desc(), Conversation.id).offset(offset).limit(limit))
     )
     # Ancestors are navigation context, not additional search matches or page members.
     ancestors = {}

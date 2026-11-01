@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, FlaskConical, Plus, ScanLine } from "lucide-react";
 import { post } from "../api";
 import { useQuery } from "../hooks";
@@ -33,10 +33,16 @@ export function ExperimentCenterPage({
   projectId,
   onOpenTask,
   focus,
+  embedded = false,
+  createRequest = 0,
+  onReady,
 }: {
   projectId: string;
   onOpenTask: (location: TaskLocation) => void;
   focus?: ExperimentFocus;
+  embedded?: boolean;
+  createRequest?: number;
+  onReady?: (ready: boolean) => void;
 }) {
   const templates = useQuery<Template[]>("/experiment-templates");
   const records = useQuery<CenterRecord[]>(
@@ -51,6 +57,16 @@ export function ExperimentCenterPage({
     editTemplate?: Template;
   }>();
   const [search, setSearch] = useState("");
+  const requested = useRef(createRequest);
+  useEffect(() => {
+    onReady?.(!!templates.data);
+  }, [templates.data, onReady]);
+  useEffect(() => {
+    if (requested.current !== createRequest) {
+      requested.current = createRequest;
+      setCreating({});
+    }
+  }, [createRequest]);
   useEffect(() => {
     setSelected(undefined);
     setSearch("");
@@ -63,20 +79,24 @@ export function ExperimentCenterPage({
   }, [focus]);
   return (
     <div className="experiment-center">
-      <div className="page-heading">
-        <div>
-          <h1>场景实验</h1>
-          <p>从模板配置规则，比较预设方案或智能体表现，并查看每一步的原因。</p>
+      {!embedded && (
+        <div className="page-heading">
+          <div>
+            <h1>场景实验</h1>
+            <p>
+              从模板配置规则，比较预设方案或智能体表现，并查看每一步的原因。
+            </p>
+          </div>
+          <button
+            className="button primary"
+            disabled={!templates.data}
+            onClick={() => setCreating({})}
+          >
+            <Plus size={17} />
+            新建实验
+          </button>
         </div>
-        <button
-          className="button primary"
-          disabled={!templates.data}
-          onClick={() => setCreating({})}
-        >
-          <Plus size={17} />
-          新建实验
-        </button>
-      </div>
+      )}
       <div className="inline-tabs">
         <button
           className={tab === "records" ? "active" : ""}

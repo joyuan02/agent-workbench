@@ -12,7 +12,7 @@ for (const mobile of [false, true])
         name,
         provider: "sandbox-gateway",
         config: { base_url: "http://127.0.0.1:18992" },
-          api_key: "test-only-service-token-123456789",
+        api_key: "test-only-service-token-123456789",
         enabled: true,
       },
     });
@@ -142,7 +142,7 @@ test("nested connection settings preserve the outer task draft and never create 
     .length;
   await page.goto("/");
   await page
-    .getByRole("button", { name: "新建工作区", exact: true })
+    .getByRole("button", { name: "新建任务", exact: true })
     .first()
     .click();
   const outer = page.getByRole("dialog", { name: "新建工作区" });

@@ -172,6 +172,8 @@ def create_app(
                 "platform_management_tools": True,
                 "library_role_auto_sync": True,
                 "skill_package_import": True,
+                "skill_agent_bindings": True,
+                "board_activity_sort": True,
                 "conversation_messages": True,
                 "private_sessions": True,
                 "natural_handoffs": True,

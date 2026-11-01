@@ -14,15 +14,17 @@ test("projects, parent navigation, child navigation, drafts and atomic group mov
   await dialog
     .getByLabel("项目背景", { exact: true })
     .fill("共同背景：预算只用于合成规则实验。");
+  const savedProject = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/api/projects") &&
+      response.request().method() === "POST",
+  );
   await dialog.getByRole("button", { name: "保存项目", exact: true }).click();
-  const projects = await (await request.get("/api/projects")).json();
-  const project = projects.find(
-    (p: { title: string }) => p.title === "课程项目" + stamp,
-  );
-  await expect(page.getByLabel("筛选项目", { exact: true })).toHaveValue(
-    project.id,
-  );
-  await page.getByRole("button", { name: "新建工作区", exact: true }).click();
+  const project = await (await savedProject).json();
+  await expect(
+    page.locator(`[data-project-id="${project.id}"]`),
+  ).toHaveAttribute("aria-current", "page");
+  await page.getByRole("button", { name: "新建任务", exact: true }).click();
   await page.getByLabel("名称", { exact: true }).fill("父任务" + stamp);
   await page.getByLabel("负责人", { exact: true }).selectOption(actor.id);
   await page.getByRole("button", { name: "保存", exact: true }).click();
@@ -82,8 +84,9 @@ test("projects, parent navigation, child navigation, drafts and atomic group mov
   await page.getByLabel("目标项目", { exact: true }).selectOption(other.id);
   await page.getByRole("button", { name: "确认移动", exact: true }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(page.getByLabel("筛选项目", { exact: true })).toHaveValue(
-    other.id,
+  await expect(page.locator(`[data-project-id="${other.id}"]`)).toHaveAttribute(
+    "aria-current",
+    "page",
   );
   const found = await (
     await request.get("/api/task-search?project_id=" + other.id)
@@ -118,7 +121,7 @@ test("unified project rules work through forms, detail reasons, clone and task a
     })
   ).json();
   await page.goto("/");
-  await page.getByLabel("筛选项目", { exact: true }).selectOption(project.id);
+  await page.locator(`[data-project-id="${project.id}"]`).click();
   await page.getByRole("button", { name: "场景实验", exact: true }).click();
   await page.getByRole("button", { name: "新建实验", exact: true }).click();
   let dialog = page.getByRole("dialog");

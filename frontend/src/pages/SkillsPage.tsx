@@ -6,6 +6,7 @@ import {
 import { SkillDetails } from "../skills/SkillDetails";
 import { SkillCard } from "../skills/SkillCard";
 import { SkillRenameDialog } from "../skills/SkillRenameDialog";
+import { SkillBindings } from "../skills/SkillBindings";
 import { CatalogDeleteDialog } from "../components/CatalogDeleteDialog";
 import { MarkdownEditor } from "../components/MarkdownEditor";
 import { useCallback, useState, type FormEvent } from "react";
@@ -16,7 +17,15 @@ import type { Skill } from "../types";
 import { Empty, ErrorNote, Field, Loading, Modal } from "../components/ui";
 
 export function SkillsPage({ onChanged }: { onChanged?: () => void }) {
-  const skills = useQuery<Skill[]>("/skills");
+  const skills = useQuery<Skill[]>("/skills", 5000);
+  const [binding, setBinding] = useState<Skill>();
+  const [bindingMessage, setBindingMessage] = useState<string>();
+  const bind = (skill: Skill) => {
+    setSelected(null);
+    setLastImport(undefined);
+    setBindingMessage(undefined);
+    setBinding(skill);
+  };
   const [create, setCreate] = useState(false);
   const [importing, setImporting] = useState(false);
   const [lastImport, setLastImport] = useState<SkillImportResult>();
@@ -50,6 +59,11 @@ export function SkillsPage({ onChanged }: { onChanged?: () => void }) {
         </div>
       </div>
       <ErrorNote message={skills.error} />
+      {bindingMessage && (
+        <p role="status" className="notice">
+          {bindingMessage}
+        </p>
+      )}
       {lastImport && !importing && (
         <div className="notice skill-import-summary" role="status">
           <SkillImportSummary result={lastImport} />
@@ -70,6 +84,7 @@ export function SkillsPage({ onChanged }: { onChanged?: () => void }) {
             skill={skill}
             sameNameCount={nameCounts.get(skill.name)}
             onOpen={() => setSelected(skill)}
+            onBind={() => bind(skill)}
             onRename={() => setRenaming(skill)}
             onDelete={() => setDeleting(skill)}
           />
@@ -84,6 +99,7 @@ export function SkillsPage({ onChanged }: { onChanged?: () => void }) {
         <SkillDetails
           skill={selected}
           onClose={closeSelected}
+          onBind={() => bind(selected)}
           onRename={() => {
             setRenaming(selected);
             closeSelected();
@@ -100,6 +116,20 @@ export function SkillsPage({ onChanged }: { onChanged?: () => void }) {
           onClose={() => setRenaming(null)}
           onSaved={() => {
             setRenaming(null);
+            skills.refresh();
+            onChanged?.();
+          }}
+        />
+      )}
+      {binding && (
+        <SkillBindings
+          skill={binding}
+          onClose={() => setBinding(undefined)}
+          onSaved={() => {
+            setBinding(undefined);
+            setBindingMessage(
+              "绑定已保存，智能体配置已同步。之后提交的执行会使用新配置。",
+            );
             skills.refresh();
             onChanged?.();
           }}

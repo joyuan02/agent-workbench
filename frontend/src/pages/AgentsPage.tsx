@@ -1,5 +1,5 @@
 import type { TaskLocation } from "../conversations/types";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import type { Agent, Channel } from "../types";
 import { useQuery } from "../hooks";
@@ -15,6 +15,8 @@ export function AgentsPage({
   onPrivate,
   onOpenTask,
   onOpenRun,
+  configureAgentId,
+  onConfigured,
 }: {
   agents: Agent[];
   onRefresh: () => void;
@@ -22,11 +24,20 @@ export function AgentsPage({
   onPrivate: (agent: Agent) => void;
   onOpenTask: (location: TaskLocation) => void;
   onOpenRun: (id: string) => void;
+  configureAgentId?: string | null;
+  onConfigured?: () => void;
 }) {
   const [editing, setEditing] = useState<Agent | "new" | null>(null);
   const [deleting, setDeleting] = useState<Agent | null>(null);
   const close = useCallback(() => setEditing(null), []);
   const channels = useQuery<Channel[]>("/channels");
+  useEffect(() => {
+    const target = agents.find((a) => a.id === configureAgentId);
+    if (target) {
+      setEditing(target);
+      onConfigured?.();
+    }
+  }, [agents, configureAgentId, onConfigured]);
   return (
     <>
       <div className="page-heading">

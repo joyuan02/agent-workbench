@@ -23,7 +23,7 @@ test("description @ completes from library, saves stable identity and waits for 
   const target = await createAgent(request, "后续审查" + stamp);
   await page.goto("/");
   await page
-    .getByRole("button", { name: "新建工作区", exact: true })
+    .getByRole("button", { name: "新建任务", exact: true })
     .first()
     .click();
   const title = "按需交接" + stamp;
@@ -144,7 +144,10 @@ test("board drag controls execution and preserves all four freely selectable sta
     path: "../.runtime/ui-task-board.png",
     fullPage: true,
   });
-  await card.getByRole("combobox").selectOption("prepare");
+  await card
+    .getByRole("button", { name: "更多操作 · " + title, exact: true })
+    .click();
+  await page.getByRole("menuitem", { name: "移至准备", exact: true }).click();
   await expect(
     page
       .locator('.task-column[data-stage="prepare"]')

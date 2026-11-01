@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · [English](README.en.md)
 
-**Agent Workbench · v0.13.1**
+**Agent Workbench · v0.14.0**
 
 MAC is a multi-agent collaboration platform for personal use. Break a goal into tasks, assign responsibilities and models to AI agents, and arrange sequential handoffs, parallel analysis, or peer review. Manage source material, follow execution, and review deliverables in one workspace.
 
@@ -179,6 +179,7 @@ Browser checks require ports 8001/8002 to be available. Windows uses an installe
 
 | Document                                                                          | Contents                                                                      |
 | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| [Workbench UI and two-way bindings](docs/STUDIO_BINDINGS_20261101.md)             | Skill bindings, project views, board interactions, and theme updates          |
 | [Skill import deduplication](docs/SKILL_IMPORT_DEDUP_20261101.md)                 | Cross-platform duplicate detection, import feedback, and package fingerprints |
 | [Projects and scenario experiments](docs/PROJECT_WORKBENCH_SCENARIOS_20261031.md) | Task navigation, project background, and experiments in v0.13.0               |
 | [Attachment guide](docs/ATTACHMENTS.md)                                           | Formats, selected ranges, image analysis, reading records, and references     |

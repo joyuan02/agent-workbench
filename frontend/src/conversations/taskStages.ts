@@ -22,6 +22,10 @@ function taskIdentity(task: Conversation) {
 export function useTaskStage(onChanged: () => void) {
   const [busy, setBusy] = useState<string>();
   const [error, setError] = useState<string>();
+  const [confirmation, setConfirmation] = useState<{
+    task: Conversation;
+    stage: TaskStage;
+  }>();
   const pending = useRef(
     new Map<
       string,
@@ -29,7 +33,11 @@ export function useTaskStage(onChanged: () => void) {
     >(),
   );
   const inFlight = useRef(new Set<string>());
-  const move = async (task: Conversation, stage: TaskStage) => {
+  const move = async (
+    task: Conversation,
+    stage: TaskStage,
+    confirmedRevision?: number,
+  ) => {
     if (inFlight.current.has(task.id) || task.stage === stage) return;
     inFlight.current.add(task.id);
     setBusy(task.id);
@@ -42,8 +50,28 @@ export function useTaskStage(onChanged: () => void) {
         );
         if (current.stage === stage) {
           onChanged();
+          return current;
+        }
+        const ending =
+          stage === "completed" &&
+          !!current.execution_status &&
+          [
+            "queued",
+            "running",
+            "waiting_dependencies",
+            "paused",
+            "pause_requested",
+            "cancel_requested",
+          ].includes(current.execution_status);
+        if (ending && confirmedRevision !== current.revision) {
+          setConfirmation({ task: current, stage });
           return;
         }
+        if (
+          confirmedRevision !== undefined &&
+          confirmedRevision !== current.revision
+        )
+          throw new Error("任务已变化，请查看更新后重新操作");
         if (
           stage === "running" &&
           (current.stage !== task.stage ||
@@ -57,13 +85,14 @@ export function useTaskStage(onChanged: () => void) {
         pending.current.set(task.id, operation);
       }
       // A lost response must replay the same operation, even if the task has advanced.
-      await post<Conversation>(
+      const result = await post<Conversation>(
         "/conversations/" + task.id + "/stage",
         operation.payload,
         { "Idempotency-Key": operation.key },
       );
       pending.current.delete(task.id);
       onChanged();
+      return result;
     } catch (cause) {
       if (cause instanceof ApiError && cause.status < 500)
         pending.current.delete(task.id);
@@ -74,5 +103,17 @@ export function useTaskStage(onChanged: () => void) {
       setBusy(undefined);
     }
   };
-  return { move, busy, error };
+  return {
+    move,
+    busy,
+    error,
+    confirmation,
+    dismiss: () => setConfirmation(undefined),
+    confirm: () => {
+      if (!confirmation) return;
+      const current = confirmation;
+      setConfirmation(undefined);
+      void move(current.task, current.stage, current.task.revision);
+    },
+  };
 }

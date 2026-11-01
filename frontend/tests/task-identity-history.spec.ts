@@ -63,7 +63,6 @@ test("MAC task identity, compact members, history details, deletion and restore 
   await expect(
     page.getByRole("textbox", { name: "消息", exact: true }),
   ).toHaveCount(0);
-  await page.getByRole("button", { name: "已删除", exact: true }).click();
   await expect(
     page.locator(".conversation-list-open").filter({ hasText: room.title }),
   ).toBeVisible();
@@ -131,7 +130,7 @@ test("board and list context menus preview children; default deletion promotes c
     })
   ).json();
   await page.goto("/");
-  const search = page.getByRole("textbox", { name: "搜索会话", exact: true });
+  const search = page.getByRole("textbox", { name: "搜索任务", exact: true });
   await search.fill(parent.task_code);
   const card = page.locator('[data-task-id="' + parent.id + '"]');
   await expect(card).toContainText(parent.task_code);
@@ -151,6 +150,10 @@ test("board and list context menus preview children; default deletion promotes c
   const row = page
     .locator(".conversation-list-row")
     .filter({ hasText: child.task_code });
+  await page
+    .getByRole("navigation", { name: "项目视图", exact: true })
+    .getByRole("button", { name: "列表", exact: true })
+    .click();
   await row.click({ button: "right" });
   await page.getByRole("menuitem", { name: "删除任务", exact: true }).click();
   await page

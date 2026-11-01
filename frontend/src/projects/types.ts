@@ -11,6 +11,7 @@ export type Project = {
   updated_at: number;
 };
 export type TaskAncestor = {
+  issue_id?: string;
   id: string;
   title: string;
   task_code: string;

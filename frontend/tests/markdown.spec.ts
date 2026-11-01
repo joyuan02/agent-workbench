@@ -143,6 +143,7 @@ test("task, member and message editors preview Markdown while preserving raw inp
   await dialog.getByRole("button", { name: "预览", exact: true }).click();
   await expect(dialog.locator(".markdown strong")).toHaveText("独立分析");
   await dialog.getByRole("button", { name: "保存成员", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
   const composer = page.locator(".composer");
   const draft = "## 草案\n\n请检查**证据**，再给出建议。";
   await page.getByRole("textbox", { name: "消息", exact: true }).fill(draft);

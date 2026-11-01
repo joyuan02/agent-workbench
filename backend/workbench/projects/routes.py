@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import Field
@@ -124,6 +124,7 @@ def search(
     stage: str | None = None,
     owner: str | None = None,
     execution_status: str | None = None,
+    sort: Literal["created", "activity"] = "created",
     offset: int = Query(default=0, ge=0),
     limit: int = Query(default=60, ge=1, le=100),
 ):
@@ -136,6 +137,7 @@ def search(
         stage=stage,
         owner=owner,
         execution_status=execution_status,
+        sort=sort,
         offset=offset,
         limit=limit,
     )

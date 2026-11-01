@@ -39,6 +39,7 @@ export type SkillFile = {
   is_text: boolean;
 };
 export type Skill = {
+  binding_count?: number;
   id: string;
   revision: number;
   name: string;
@@ -231,6 +232,7 @@ export type Channel = {
   created_at: number;
 };
 export type Health = {
+  capabilities?: Record<string, boolean>;
   capability_authority?: string | null;
   status: string;
   active_workers: number;

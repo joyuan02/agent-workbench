@@ -1,6 +1,6 @@
 import { MentionEditor } from "./MentionEditor";
 import { useState } from "react";
-import { patch, post } from "../api";
+import { patch, post, request } from "../api";
 import { useQuery } from "../hooks";
 import type { Agent, Channel } from "../types";
 import { ErrorNote, Field, Modal } from "../components/ui";
@@ -45,12 +45,30 @@ export function MembersDialog({
         instruction_mentions: mentions,
         channel_id: channel || null,
       };
-      if (editing)
+      if (editing) {
+        const current = await request<Conversation>(
+          "/conversations/" + conversation.id,
+        );
+        const latest = current.members.find((m) => m.id === editing.id);
+        const identity = (member: Member) =>
+          JSON.stringify([
+            member.agent_version_id,
+            member.alias,
+            member.instructions,
+            member.instruction_mentions,
+            member.channel_id,
+            member.active,
+          ]);
+        if (!latest || identity(latest) !== identity(editing))
+          throw new Error(
+            "此成员已在其他位置修改，本次编辑已保留。请重新打开成员设置后核对。",
+          );
         await patch(
           "/conversations/" + conversation.id + "/members/" + editing.id,
-          { ...value, active, expected_revision: conversation.revision },
+          { ...value, active, expected_revision: current.revision },
         );
-      else await post("/conversations/" + conversation.id + "/members", value);
+      } else
+        await post("/conversations/" + conversation.id + "/members", value);
       await onChanged();
       onClose();
     } catch (cause) {

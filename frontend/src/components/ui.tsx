@@ -117,11 +117,13 @@ export function Modal({
   children,
   onClose,
   wide = false,
+  side = false,
 }: {
   title: string;
   children: ReactNode;
   onClose: () => void;
   wide?: boolean;
+  side?: boolean;
 }) {
   const titleId = useId();
   const container = useRef<HTMLDivElement>(null);
@@ -175,14 +177,14 @@ export function Modal({
   }, []);
   return (
     <div
-      className="modal-backdrop"
+      className={"modal-backdrop" + (side ? " drawer-backdrop" : "")}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
         ref={container}
-        className={`modal ${wide ? "modal-wide" : ""}`}
+        className={`modal ${wide ? "modal-wide" : ""} ${side ? "modal-drawer" : ""}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

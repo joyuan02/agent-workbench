@@ -495,14 +495,7 @@ function ConversationComposer({
                   ? "指定输入"
                   : "当前讨论"}
             </button>
-            {conversation.kind === "private" && (
-              <button
-                className="composer-mode"
-                onClick={() => setCasePicker(true)}
-              >
-                关联任务
-              </button>
-            )}
+
             <button
               className="composer-mode"
               onClick={() => setOptions((v) => !v)}
@@ -583,6 +576,14 @@ function ConversationComposer({
         />
         {options && (
           <div className="composer-options">
+            {conversation.kind === "private" && (
+              <button
+                className="composer-mode composer-associated-task"
+                onClick={() => setCasePicker(true)}
+              >
+                关联任务
+              </button>
+            )}
             {waits.length > 0 && (
               <label>
                 <input

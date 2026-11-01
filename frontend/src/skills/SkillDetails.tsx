@@ -9,11 +9,13 @@ export function SkillDetails({
   onClose,
   onRename,
   onDelete,
+  onBind,
 }: {
   skill: Skill;
   onClose: () => void;
   onRename?: () => void;
   onDelete?: () => void;
+  onBind?: () => void;
 }) {
   const [selected, setSelected] = useState<SkillFile>();
   const [preview, setPreview] = useState<{
@@ -152,6 +154,11 @@ export function SkillDetails({
         正文、文件清单和版本会固定到执行输入，参考内容按需读取。导入本身不会运行脚本或安装依赖；实际使用取决于运行时和已授予的权限。内容变化会保存为新版本，请为角色选择需要绑定的版本。
       </div>
       <div className="modal-actions">
+        {onBind && (
+          <button className="button primary" onClick={onBind}>
+            绑定智能体 · {skill.binding_count ?? 0}
+          </button>
+        )}
         {onRename && (
           <button className="button secondary" onClick={onRename}>
             重命名
