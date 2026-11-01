@@ -4,17 +4,51 @@ import { post, request } from "../api";
 import { ErrorNote, Field, Modal } from "../components/ui";
 
 type Mode = "files" | "folder" | "github";
-type ImportResult = {
+export type SkillImportResult = {
   created: number;
   existing: number;
   restored?: number;
+  line_endings_reused?: number;
   skills: {
     id: string;
     name: string;
     file_count: number;
     status: "created" | "existing" | "restored";
+    match?: "new" | "exact" | "line_endings";
+    related_skills?: {
+      id: string;
+      name: string;
+      changed_files: string[];
+      body_unchanged: boolean;
+    }[];
   }[];
 };
+
+export function SkillImportSummary({ result }: { result: SkillImportResult }) {
+  const changed = result.skills.filter((s) => s.related_skills?.length).length;
+  return (
+    <div>
+      <p>
+        已新增 {result.created} 个 Skill，{result.existing} 个相同版本已存在。
+        {result.restored
+          ? " 已恢复 " + result.restored + " 个已删除的 Skill。"
+          : ""}
+        {result.existing > 0 && " 相同版本已复用，不会重复保存。"}
+      </p>
+      {!!result.line_endings_reused && (
+        <p>
+          其中 {result.line_endings_reused} 个仅文本换行不同，已复用已有版本。
+        </p>
+      )}
+      {changed > 0 && (
+        <p>
+          {changed} 个同名 Skill
+          内容有变化，已保存为新版本；现有智能体绑定保持原版本。
+        </p>
+      )}
+    </div>
+  );
+}
 const modes = [
   { id: "files" as const, label: "文件", icon: FileUp },
   { id: "folder" as const, label: "文件夹", icon: FolderOpen },
@@ -26,22 +60,22 @@ export function SkillImportDialog({
   onImported,
 }: {
   onClose: () => void;
-  onImported: () => void;
+  onImported: (result: SkillImportResult) => void;
 }) {
   const [mode, setMode] = useState<Mode>("files");
   const [files, setFiles] = useState<File[]>([]);
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
-  const [result, setResult] = useState<ImportResult>();
+  const [result, setResult] = useState<SkillImportResult>();
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setBusy(true);
     setError(undefined);
     try {
-      let value: ImportResult;
+      let value: SkillImportResult;
       if (mode === "github") {
-        value = await post<ImportResult>("/skills/import/github", { url });
+        value = await post<SkillImportResult>("/skills/import/github", { url });
       } else {
         if (!files.length) throw new Error("请先选择文件");
         const body = new FormData();
@@ -54,13 +88,13 @@ export function SkillImportDialog({
               ? file.webkitRelativePath || file.name
               : file.name,
           );
-        value = await request<ImportResult>("/skills/import/upload", {
+        value = await request<SkillImportResult>("/skills/import/upload", {
           method: "POST",
           body,
         });
       }
       setResult(value);
-      onImported();
+      onImported(value);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "导入失败");
     } finally {
@@ -77,24 +111,41 @@ export function SkillImportDialog({
     >
       {result ? (
         <div className="skill-import-result" role="status">
-          <p>
-            <Check size={18} /> 已新增 {result.created} 个 Skill，
-            {result.existing} 个相同版本已存在。
-            {result.restored
-              ? " 已恢复 " + result.restored + " 个已删除的 Skill。"
-              : ""}
-          </p>
+          <div className="skill-import-summary">
+            <Check size={18} />
+            <SkillImportSummary result={result} />
+          </div>
           <ul>
             {result.skills.map((skill, index) => (
               <li key={skill.id + index}>
-                <span>{skill.name}</span>
+                <div>
+                  <strong>{skill.name}</strong>
+                  {skill.match === "line_endings" && (
+                    <p className="skill-import-detail">
+                      仅文本换行不同，已复用已有版本。
+                    </p>
+                  )}
+                  {!!skill.related_skills?.length && (
+                    <p className="skill-import-detail">
+                      同名内容有变化，已保存为新版本。
+                      {skill.related_skills[0].body_unchanged &&
+                        "正文相同，包内文件有变化。"}
+                      差异文件：
+                      {skill.related_skills[0].changed_files
+                        .slice(0, 5)
+                        .join("、") || "文件包结构"}
+                      {skill.related_skills[0].changed_files.length > 5 &&
+                        " 等"}
+                    </p>
+                  )}
+                </div>
                 <small>
                   {skill.file_count} 个文件 ·{" "}
                   {skill.status === "created"
                     ? "已导入"
                     : skill.status === "restored"
                       ? "已恢复"
-                      : "已存在"}
+                      : "已复用"}
                 </small>
               </li>
             ))}

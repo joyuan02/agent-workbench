@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · [English](README.en.md)
 
-**Agent Workbench · v0.13.0**
+**Agent Workbench · v0.13.1**
 
 MAC is a multi-agent collaboration platform for personal use. Break a goal into tasks, assign responsibilities and models to AI agents, and arrange sequential handoffs, parallel analysis, or peer review. Manage source material, follow execution, and review deliverables in one workspace.
 
@@ -177,13 +177,14 @@ After installing the development dependencies, run:
 
 Browser checks require ports 8001/8002 to be available. Windows uses an installed Edge browser by default. If it is unavailable, install Playwright Chromium from `frontend/` with `npx playwright install chromium`. Model workflows use a local mock service; some attachment tests require separate parser dependencies.
 
-| Document                                                                          | Contents                                                                  |
-| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| [Projects and scenario experiments](docs/PROJECT_WORKBENCH_SCENARIOS_20261031.md) | Task navigation, project background, and experiments in v0.13.0           |
-| [Attachment guide](docs/ATTACHMENTS.md)                                           | Formats, selected ranges, image analysis, reading records, and references |
-| [Model connections](docs/CHANNELS.md)                                             | Protocols, connection parameters, and credential management               |
-| [Platform Skills](docs/PLATFORM_SKILLS.md)                                        | Task planning, platform guidance, and capability discovery                |
-| [Execution and context](docs/FRAMEWORK_v0120.md)                                  | Execution control, input scope, and runtime boundaries                    |
-| [Architecture](docs/ARCHITECTURE.md)                                              | Module responsibilities, persistence, and recovery                        |
+| Document                                                                          | Contents                                                                      |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| [Skill import deduplication](docs/SKILL_IMPORT_DEDUP_20261101.md)                 | Cross-platform duplicate detection, import feedback, and package fingerprints |
+| [Projects and scenario experiments](docs/PROJECT_WORKBENCH_SCENARIOS_20261031.md) | Task navigation, project background, and experiments in v0.13.0               |
+| [Attachment guide](docs/ATTACHMENTS.md)                                           | Formats, selected ranges, image analysis, reading records, and references     |
+| [Model connections](docs/CHANNELS.md)                                             | Protocols, connection parameters, and credential management                   |
+| [Platform Skills](docs/PLATFORM_SKILLS.md)                                        | Task planning, platform guidance, and capability discovery                    |
+| [Execution and context](docs/FRAMEWORK_v0120.md)                                  | Execution control, input scope, and runtime boundaries                        |
+| [Architecture](docs/ARCHITECTURE.md)                                              | Module responsibilities, persistence, and recovery                            |
 
 Historical updates and implementation details remain in `docs/`; this page focuses on what the platform does and how to get started.

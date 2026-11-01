@@ -6,7 +6,14 @@ from sqlalchemy.orm import Session
 from workbench.catalog.models import SkillFile, SkillVersion
 from workbench.common import fingerprint
 from workbench.errors import NotFound
-from workbench.skills.packages import MAX_SKILLS, Package, decode_text, invalid
+from workbench.skills.packages import (
+    MAX_SKILLS,
+    Package,
+    decode_text,
+    equivalent_package_hash,
+    identity_bytes,
+    invalid,
+)
 
 REFERENCE_CHAR_BUDGET = 40000
 
@@ -32,9 +39,47 @@ def import_packages(session: Session, packages: list[Package]) -> dict:
         raise invalid(f"一次最多导入 {MAX_SKILLS} 个 Skill")
     results = []
     for package in packages:
-        skill = session.scalar(
-            select(SkillVersion).where(SkillVersion.package_hash == package.package_hash)
-        )
+        content_hash = fingerprint(package.content)
+        expected = equivalent_package_hash(package.files)
+        skill = None
+        # Available versions take priority over deleted ones, then the oldest match wins.
+        for row in session.scalars(
+            select(SkillVersion)
+            .where(SkillVersion.content_hash == content_hash)
+            .order_by(
+                SkillVersion.deleted_at.is_not(None), SkillVersion.created_at, SkillVersion.id
+            )
+        ):
+            if row.package_hash == package.package_hash or (
+                row.files
+                and equivalent_package_hash({f.path: f.data for f in row.files}) == expected
+            ):
+                skill = row
+                break
+        related = []
+        if skill is None:
+            for row in session.scalars(
+                select(SkillVersion)
+                .where(SkillVersion.name == package.name, SkillVersion.deleted_at.is_(None))
+                .order_by(SkillVersion.created_at.desc(), SkillVersion.id)
+                .limit(1)
+            ):
+                old = {f.path: f.data for f in row.files}
+                changed = [
+                    p
+                    for p in sorted(old.keys() | package.files.keys())
+                    if p not in old
+                    or p not in package.files
+                    or identity_bytes(p, old[p]) != identity_bytes(p, package.files[p])
+                ]
+                related.append(
+                    {
+                        "id": row.id,
+                        "name": row.name,
+                        "changed_files": changed,
+                        "body_unchanged": row.content_hash == content_hash,
+                    }
+                )
         created = skill is None
         restored = skill is not None and skill.deleted_at is not None
         if restored:
@@ -48,7 +93,7 @@ def import_packages(session: Session, packages: list[Package]) -> dict:
                 name=package.name,
                 description=package.description,
                 content=package.content,
-                content_hash=fingerprint(package.content),
+                content_hash=content_hash,
                 package_hash=package.package_hash,
                 source=package.source,
                 import_metadata=package.metadata,
@@ -72,6 +117,12 @@ def import_packages(session: Session, packages: list[Package]) -> dict:
                 "file_count": len(skill.files),
                 "status": "created" if created else "restored" if restored else "existing",
                 "source": skill.source,
+                "match": "new"
+                if created
+                else "exact"
+                if skill.package_hash == package.package_hash
+                else "line_endings",
+                "related_skills": related,
             }
         )
     return {
@@ -79,6 +130,9 @@ def import_packages(session: Session, packages: list[Package]) -> dict:
         "created": sum(s["status"] == "created" for s in results),
         "existing": sum(s["status"] == "existing" for s in results),
         "restored": sum(s["status"] == "restored" for s in results),
+        "line_endings_reused": sum(
+            s["status"] == "existing" and s["match"] == "line_endings" for s in results
+        ),
     }
 
 

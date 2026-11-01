@@ -1,11 +1,15 @@
-import { SkillImportDialog } from "../skills/SkillImportDialog";
+import {
+  SkillImportDialog,
+  SkillImportSummary,
+  type SkillImportResult,
+} from "../skills/SkillImportDialog";
 import { SkillDetails } from "../skills/SkillDetails";
 import { SkillCard } from "../skills/SkillCard";
 import { SkillRenameDialog } from "../skills/SkillRenameDialog";
 import { CatalogDeleteDialog } from "../components/CatalogDeleteDialog";
 import { MarkdownEditor } from "../components/MarkdownEditor";
 import { useCallback, useState, type FormEvent } from "react";
-import { Plus, Upload } from "lucide-react";
+import { Plus, Upload, X } from "lucide-react";
 import { post } from "../api";
 import { useQuery } from "../hooks";
 import type { Skill } from "../types";
@@ -15,11 +19,15 @@ export function SkillsPage({ onChanged }: { onChanged?: () => void }) {
   const skills = useQuery<Skill[]>("/skills");
   const [create, setCreate] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [lastImport, setLastImport] = useState<SkillImportResult>();
   const [renaming, setRenaming] = useState<Skill | null>(null);
   const [deleting, setDeleting] = useState<Skill | null>(null);
   const [selected, setSelected] = useState<Skill | null>(null);
   const closeCreate = useCallback(() => setCreate(false), []);
   const closeSelected = useCallback(() => setSelected(null), []);
+  const nameCounts = new Map<string, number>();
+  for (const skill of skills.data || [])
+    nameCounts.set(skill.name, (nameCounts.get(skill.name) || 0) + 1);
   return (
     <>
       <div className="page-heading">
@@ -42,12 +50,25 @@ export function SkillsPage({ onChanged }: { onChanged?: () => void }) {
         </div>
       </div>
       <ErrorNote message={skills.error} />
+      {lastImport && !importing && (
+        <div className="notice skill-import-summary" role="status">
+          <SkillImportSummary result={lastImport} />
+          <button
+            className="icon-button"
+            aria-label="关闭导入结果"
+            onClick={() => setLastImport(undefined)}
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
       {skills.loading && <Loading />}
       <div className="skill-grid">
         {skills.data?.map((skill) => (
           <SkillCard
             key={skill.id}
             skill={skill}
+            sameNameCount={nameCounts.get(skill.name)}
             onOpen={() => setSelected(skill)}
             onRename={() => setRenaming(skill)}
             onDelete={() => setDeleting(skill)}
@@ -99,7 +120,11 @@ export function SkillsPage({ onChanged }: { onChanged?: () => void }) {
       {importing && (
         <SkillImportDialog
           onClose={() => setImporting(false)}
-          onImported={() => skills.refresh()}
+          onImported={(result) => {
+            setLastImport(result);
+            skills.refresh();
+            onChanged?.();
+          }}
         />
       )}
       {create && (

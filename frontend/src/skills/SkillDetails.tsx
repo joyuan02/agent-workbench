@@ -57,6 +57,17 @@ export function SkillDetails({
       {skill.source.name && !skill.source.commit && (
         <p className="skill-source">{skill.source.name}</p>
       )}
+      <details className="skill-metadata">
+        <summary>版本与指纹</summary>
+        <p className="skill-source">版本 ID：{skill.id}</p>
+        {skill.package_hash && (
+          <p className="skill-source">完整包指纹：{skill.package_hash}</p>
+        )}
+        <p className="skill-source">正文指纹：{skill.content_hash}</p>
+        <p className="skill-source">
+          完整包指纹按原始文件计算，包含正文、参考文件、脚本及附件；仅换行不同的文本包在导入时复用已有版本。
+        </p>
+      </details>
       {Object.keys(skill.metadata).length > 0 && (
         <details className="skill-metadata">
           <summary>元数据</summary>
@@ -138,8 +149,7 @@ export function SkillDetails({
       </div>
       <ErrorNote message={error} />
       <div className="notice">
-        正文与最多 40,000
-        字符的参考文本会固定到执行输入；超限文件、脚本和二进制附件仅保存。当前运行时不执行脚本，也不会安装依赖。修改内容请导入新版本，再为角色重新绑定。
+        正文、文件清单和版本会固定到执行输入，参考内容按需读取。导入本身不会运行脚本或安装依赖；实际使用取决于运行时和已授予的权限。内容变化会保存为新版本，请为角色选择需要绑定的版本。
       </div>
       <div className="modal-actions">
         {onRename && (

@@ -220,3 +220,106 @@ test("GitHub import submits the URL and displays errors and results", async ({
   await expect(page.getByRole("status")).toContainText("skill-creator");
   expect(submitted).toBe(url);
 });
+
+test("cross-platform duplicate packages are reused and real file changes explain the new version", async ({
+  page,
+  request,
+}, testInfo) => {
+  const name = "cross-platform-review-" + Date.now();
+  const directory = testInfo.outputPath("package-variants");
+  await mkdir(directory, { recursive: true });
+  const python = resolve(
+    "..",
+    ".venv",
+    process.platform === "win32" ? "Scripts/python.exe" : "bin/python",
+  );
+  execFileSync(
+    python,
+    [
+      "-X",
+      "utf8",
+      "-c",
+      String.raw`
+import pathlib,sys,zipfile
+for variant in ['lf','crlf','changed']:
+    files={'review/SKILL.md':sys.argv[2], 'review/references/guide.md':'Trace evidence.\n', 'review/scripts/check.py':"print('original')\n"}
+    if variant=='changed':files['review/scripts/check.py']="print('changed')\n"
+    if variant=='crlf':files={p:text.replace('\n','\r\n') for p,text in files.items()}
+    with zipfile.ZipFile(pathlib.Path(sys.argv[1])/(variant+'.zip'),'w',zipfile.ZIP_DEFLATED) as archive:
+        for path,text in files.items():archive.writestr(path,text.encode('utf-8'))
+`,
+      directory,
+      document(name),
+    ],
+    { windowsHide: true },
+  );
+  await openSkills(page);
+  const importZip = async (variant: string) => {
+    await page.getByRole("button", { name: "导入 Skill", exact: true }).click();
+    await page
+      .getByLabel("选择文件", { exact: true })
+      .setInputFiles(resolve(directory, variant + ".zip"));
+    const response = page.waitForResponse(
+      (r) =>
+        r.url().endsWith("/skills/import/upload") &&
+        r.request().method() === "POST",
+    );
+    await page.getByRole("button", { name: "导入", exact: true }).click();
+    const saved = await response;
+    expect(saved.ok()).toBeTruthy();
+    return await saved.json();
+  };
+  const original = await importZip("lf");
+  await page.getByRole("button", { name: "完成", exact: true }).click();
+  const reused = await importZip("crlf");
+  expect(reused.skills[0].id).toBe(original.skills[0].id);
+  await expect(page.getByRole("status")).toContainText(
+    "已新增 0 个 Skill，1 个相同版本已存在",
+  );
+  await expect(page.getByRole("status")).toContainText("仅文本换行不同");
+  await expect(page.getByRole("status")).toContainText("已复用");
+  await page.getByRole("button", { name: "完成", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("仅文本换行不同");
+  const cards = page.locator(".skill-card").filter({ hasText: name });
+  await expect(cards).toHaveCount(1);
+  const changed = await importZip("changed");
+  expect(changed.skills[0].id).not.toBe(original.skills[0].id);
+  await expect(page.getByRole("status")).toContainText(
+    "正文相同，包内文件有变化",
+  );
+  await expect(page.getByRole("status")).toContainText(
+    "差异文件：scripts/check.py",
+  );
+  await page.getByRole("button", { name: "完成", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText(
+    "现有智能体绑定保持原版本",
+  );
+  await expect(cards).toHaveCount(2);
+  await expect(cards.first()).toContainText("同名 2 项");
+  const skills = await (await request.get("/api/skills")).json();
+  const versions = skills.filter((s: { name: string }) => s.name === name);
+  expect(versions[0].content_hash).toBe(versions[1].content_hash);
+  expect(versions[0].package_hash).not.toBe(versions[1].package_hash);
+  await expect(cards.first().locator("footer")).toContainText(
+    "包 " + versions[0].package_hash.slice(0, 10),
+  );
+  await page.screenshot({
+    path: testInfo.outputPath("skill-dedup-desktop.png"),
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 430, height: 900 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBeTruthy();
+  await page.screenshot({
+    path: testInfo.outputPath("skill-dedup-mobile.png"),
+    fullPage: true,
+  });
+  await cards.first().click();
+  await page.getByText("版本与指纹", { exact: true }).click();
+  await expect(page.getByRole("dialog")).toContainText(
+    versions[0].package_hash,
+  );
+});

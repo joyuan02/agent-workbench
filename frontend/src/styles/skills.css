@@ -58,6 +58,36 @@
 .skill-import-result small {
   color: var(--muted);
 }
+.skill-import-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.skill-import-summary > div {
+  flex: 1;
+  min-width: 0;
+}
+.skill-import-summary p {
+  margin: 0 0 6px;
+}
+.skill-import-summary > svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.skill-import-result li > div {
+  flex: 1;
+  min-width: 0;
+}
+.skill-import-result small {
+  flex-shrink: 0;
+}
+.skill-import-detail {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+}
 .skill-detail-tabs {
   display: flex;
   align-items: center;

@@ -22,6 +22,19 @@ MAX_FILES = 512
 MAX_SKILLS = 30
 MAX_CONTENT_CHARS = 100000
 TEXT_SUFFIXES = {".md", ".txt", ".json", ".yaml", ".yml", ".csv", ".toml", ".xml"}
+IDENTITY_TEXT_SUFFIXES = TEXT_SUFFIXES | {
+    ".py",
+    ".sh",
+    ".js",
+    ".ts",
+    ".jsx",
+    ".tsx",
+    ".ps1",
+    ".bat",
+    ".cmd",
+    ".ini",
+    ".cfg",
+}
 IGNORED_PARTS = {".git", ".svn", "node_modules", "__pycache__", ".venv", "__MACOSX"}
 
 
@@ -137,6 +150,25 @@ def decode_text(data: bytes) -> str | None:
         return value if "\x00" not in value else None
     except UnicodeDecodeError:
         return None
+
+
+def identity_bytes(path: str, data: bytes) -> bytes:
+    """Compare common UTF-8 text across OS line endings; preserve every stored byte."""
+    if (
+        PurePosixPath(path).suffix.lower() in IDENTITY_TEXT_SUFFIXES
+        and decode_text(data) is not None
+    ):
+        return data.replace(b"\r\n", b"\n")
+    return data
+
+
+def equivalent_package_hash(files: dict[str, bytes]) -> str:
+    digest = hashlib.sha256()
+    for path, data in sorted(files.items()):
+        digest.update(
+            path.encode("utf-8") + b"\x00" + hashlib.sha256(identity_bytes(path, data)).digest()
+        )
+    return digest.hexdigest()
 
 
 def parse_document(data: bytes, fallback: str) -> tuple[str, str, str, dict]:

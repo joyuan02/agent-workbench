@@ -5,11 +5,13 @@ import { useItemActions } from "../components/ItemActions";
 
 export function SkillCard({
   skill,
+  sameNameCount = 1,
   onOpen,
   onRename,
   onDelete,
 }: {
   skill: Skill;
+  sameNameCount?: number;
   onOpen: () => void;
   onRename: () => void;
   onDelete: () => void;
@@ -44,11 +46,24 @@ export function SkillCard({
           </span>
         </div>
         <h3>{skill.name}</h3>
+        {sameNameCount > 1 && (
+          <span className="quiet-tag">
+            同名 {sameNameCount} 项 · 查看包指纹与来源
+          </span>
+        )}
         <p>{skill.description}</p>
         <footer>
-          <span>
+          <span
+            title={
+              skill.package_hash
+                ? "完整包指纹：" + skill.package_hash
+                : "正文指纹：" + skill.content_hash
+            }
+          >
             <Fingerprint size={13} />
-            {skill.content_hash.slice(0, 10)}
+            {skill.package_hash
+              ? "包 " + skill.package_hash.slice(0, 10)
+              : "正文 " + skill.content_hash.slice(0, 10)}
           </span>
           <DateText value={skill.created_at} />
         </footer>

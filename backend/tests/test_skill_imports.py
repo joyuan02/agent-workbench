@@ -1,3 +1,4 @@
+import hashlib
 import io
 import stat
 import zipfile
@@ -6,7 +7,7 @@ import httpx
 import pytest
 from sqlalchemy import select
 
-from workbench.catalog.models import SkillVersion
+from workbench.catalog.models import SkillFile, SkillVersion
 from workbench.conversations.inputs import actor_snapshot
 from workbench.conversations.models import ConversationMember
 from workbench.errors import DomainError
@@ -65,6 +66,143 @@ def test_markdown_import_metadata_dedup_and_changed_version(client):
         next(s for s in client.get("/api/skills").json() if s["id"] == skill_id)["content"]
         == imported["content"]
     )
+
+
+def test_github_then_windows_zip_reuses_original_package(client, database, monkeypatch):
+    from workbench.skills import routes
+
+    files = {
+        "SKILL.md": DOCUMENT,
+        "references/guide.md": b"# Guide\nTrace evidence.\n",
+        "scripts/check.py": b"print('original')\n",
+        "agents/openai.yaml": b"interface:\n  display_name: Review\n",
+        "evals/evals.json": b'{\n  "tests": []\n}\n',
+        "assets/data.bin": b"\x00\xff\r\n",
+    }
+
+    async def fetch(url):
+        return files, {"kind": "github", "repository": "test/repo", "commit": SHA}
+
+    monkeypatch.setattr(routes, "fetch_github", fetch)
+    first = client.post("/api/skills/import/github", json={"url": "https://github.com/test/repo"})
+    assert first.status_code == 201, first.text
+    skill_id = first.json()["skills"][0]["id"]
+    agent = client.post(
+        "/api/agents",
+        json={
+            "name": "Bound original",
+            "config": {
+                "instructions": "Review",
+                "skill_version_ids": [skill_id],
+            },
+        },
+    ).json()
+    with database.transaction() as db:
+        before = snapshot_skill(db.get(SkillVersion, skill_id))
+    windows_files = {
+        "download/review/" + p: data.replace(b"\n", b"\r\n") if not p.endswith(".bin") else data
+        for p, data in files.items()
+    }
+    result = upload(client, {"windows.zip": archive(windows_files)}).json()
+    assert (result["created"], result["existing"], result["line_endings_reused"]) == (0, 1, 1)
+    assert result["skills"][0]["id"] == skill_id
+    assert result["skills"][0]["match"] == "line_endings"
+    assert result["skills"][0]["source"]["kind"] == "github"
+    assert len([s for s in client.get("/api/skills").json() if s["name"] == "test-review"]) == 1
+    after_agent = next(a for a in client.get("/api/agents").json() if a["id"] == agent["id"])
+    assert after_agent["version_id"] == agent["version_id"]
+    assert after_agent["config"]["skill_version_ids"] == [skill_id]
+    with database.transaction() as db:
+        assert snapshot_skill(db.get(SkillVersion, skill_id)) == before
+    for file in before["files"]:
+        assert (
+            client.get(f"/api/skills/{skill_id}/files/{file['id']}").content == files[file["path"]]
+        )
+
+
+@pytest.mark.parametrize(
+    "path,changed",
+    [
+        ("references/guide.md", b"Changed evidence.\n"),
+        ("scripts/check.py", b"print('changed')\n"),
+        ("assets/data.bin", b"ASCII\r\n"),
+        ("assets/unknown.data", b"ASCII\r\n"),
+        ("SKILL.md", DOCUMENT.replace(b"Evidence review.", b"Changed metadata.")),
+    ],
+)
+def test_same_body_changed_package_creates_explained_version(client, database, path, changed):
+    files = {
+        "SKILL.md": DOCUMENT,
+        "references/guide.md": b"Original evidence.\n",
+        "scripts/check.py": b"print('original')\n",
+        "assets/data.bin": b"ASCII\n",
+        "assets/unknown.data": b"ASCII\n",
+    }
+    first = upload(client, {"review.zip": archive(files)}).json()["skills"][0]
+    with database.transaction() as db:
+        before = snapshot_skill(db.get(SkillVersion, first["id"]))
+    files[path] = changed
+    response = upload(client, {"review.zip": archive(files)})
+    assert response.status_code == 201, response.text
+    result = response.json()
+    assert result["created"] == 1 and result["existing"] == 0
+    assert result["skills"][0]["id"] != first["id"]
+    assert result["skills"][0]["related_skills"] == [
+        {
+            "id": first["id"],
+            "name": "test-review",
+            "changed_files": [path],
+            "body_unchanged": True,
+        }
+    ]
+    with database.transaction() as db:
+        assert snapshot_skill(db.get(SkillVersion, first["id"])) == before
+        updated = db.get(SkillVersion, result["skills"][0]["id"])
+        assert updated.content_hash == before["content_hash"]
+        assert updated.package_hash != before["package_hash"]
+
+
+@pytest.mark.parametrize("deleted", [None, "original", "duplicate", "both"])
+def test_legacy_line_ending_duplicates_prefer_available_original(client, database, deleted):
+    original_id = upload(client, {"SKILL.md": DOCUMENT}).json()["skills"][0]["id"]
+    windows = DOCUMENT.replace(b"\n", b"\r\n")
+    package = packages_from_files({"SKILL.md": windows}, {"kind": "archive"})[0]
+    with database.transaction() as db:
+        original = db.get(SkillVersion, original_id)
+        duplicate = SkillVersion(
+            name=original.name,
+            description=original.description,
+            content=original.content,
+            content_hash=original.content_hash,
+            package_hash=package.package_hash,
+            source=package.source,
+            created_at=original.created_at + 1,
+            files=[
+                SkillFile(
+                    path="SKILL.md",
+                    size=len(windows),
+                    content_hash=hashlib.sha256(windows).hexdigest(),
+                    is_text=True,
+                    data=windows,
+                )
+            ],
+        )
+        db.add(duplicate)
+        db.flush()
+        duplicate_id = duplicate.id
+        if deleted in {"original", "both"}:
+            original.deleted_at = 1
+        if deleted in {"duplicate", "both"}:
+            duplicate.deleted_at = 1
+    result = upload(client, {"SKILL.md": windows}).json()
+    expected_id = duplicate_id if deleted == "original" else original_id
+    assert result["skills"][0]["id"] == expected_id
+    assert result["created"] == 0
+    assert result["restored"] == int(deleted == "both")
+    assert result["existing"] == int(deleted != "both")
+    if deleted in {"duplicate", "both"}:
+        with database.transaction() as db:
+            assert db.get(SkillVersion, duplicate_id).deleted_at == 1
 
 
 @pytest.mark.parametrize("extension", ["zip", "skill"])
