@@ -19,6 +19,7 @@ MAX_UPLOAD_BYTES = 22 * 1024 * 1024
 MAX_TOTAL_BYTES = 20 * 1024 * 1024
 MAX_FILE_BYTES = 4 * 1024 * 1024
 MAX_FILES = 512
+MAX_ARCHIVE_ENTRIES = 16384
 MAX_SKILLS = 30
 MAX_CONTENT_CHARS = 100000
 TEXT_SUFFIXES = {".md", ".txt", ".json", ".yaml", ".yml", ".csv", ".toml", ".xml"}
@@ -111,26 +112,42 @@ def checked_files(entries: list[tuple[str, bytes]]) -> dict[str, bytes]:
     return result
 
 
-def read_archive(data: bytes) -> dict[str, bytes]:
+def read_archive(
+    data: bytes, *, prefix: str | None = None, single_file: bool = False
+) -> dict[str, bytes]:
+    """Read an upload, or only a selected path within a bounded repository archive."""
+    if prefix is not None:
+        prefix = safe_path(prefix)
     if len(data) > MAX_UPLOAD_BYTES:
         raise invalid("压缩包不得超过 22 MiB")
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             entries = archive.infolist()
-            if len(entries) > MAX_FILES * 2:
+            if len(entries) > (MAX_FILES * 2 if prefix is None else MAX_ARCHIVE_ENTRIES):
                 raise invalid("压缩包包含过多条目")
             files = []
             total = 0
             for entry in entries:
-                safe_path(entry.orig_filename.rstrip("/"))
+                name = safe_path(entry.orig_filename.rstrip("/"))
+                if prefix is not None:
+                    if single_file:
+                        if name != prefix or entry.is_dir():
+                            continue
+                        name = name.rsplit("/", 1)[-1]
+                    else:
+                        if not name.startswith(prefix + "/"):
+                            continue
+                        name = name[len(prefix) + 1 :]
                 mode = entry.external_attr >> 16
                 kind = stat.S_IFMT(mode)
                 if kind not in (0, stat.S_IFREG, stat.S_IFDIR):
                     raise invalid("压缩包不能包含符号链接或特殊文件")
                 if entry.flag_bits & 1:
                     raise invalid("不支持加密压缩包")
-                if entry.is_dir() or ignored(entry.filename):
+                if entry.is_dir() or ignored(name):
                     continue
+                if len(files) >= MAX_FILES:
+                    raise invalid(f"一次最多导入 {MAX_FILES} 个文件")
                 total += entry.file_size
                 if entry.file_size > MAX_FILE_BYTES or total > MAX_TOTAL_BYTES:
                     raise invalid("解压后单文件不得超过 4 MiB，总大小不得超过 20 MiB")
@@ -138,7 +155,7 @@ def read_archive(data: bytes) -> dict[str, bytes]:
                     content = stream.read(MAX_FILE_BYTES + 1)
                 if len(content) != entry.file_size:
                     raise invalid("压缩包中的文件大小不一致")
-                files.append((entry.filename, content))
+                files.append((name, content))
             return checked_files(files)
     except (zipfile.BadZipFile, RuntimeError, NotImplementedError, OSError, zlib.error) as exc:
         raise invalid("无法读取压缩包；.skill 文件也必须是 ZIP 格式") from exc
