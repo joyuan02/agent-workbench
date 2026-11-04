@@ -5,7 +5,7 @@ from sqlalchemy import select
 from workbench.conversations.publication import publish_reply
 from workbench.runtime.artifacts import describe_artifact
 from workbench.runtime.delivery_checks import validate_body, validate_requirements
-from workbench.runtime.models import Artifact
+from workbench.runtime.models import Artifact, IssueRun
 from workbench.runtime.service import emit
 
 
@@ -34,6 +34,29 @@ def publish_delivery(
         if step.phase != "gate"
         else {"status": "not_configured"}
     )
+    from workbench.assurance.runtime import context_for, delivery_validation, enabled
+    from workbench.assurance.service import lineage_ids
+    from workbench.framework.context_policy import effective_policy
+
+    work_quality = None
+    inputs = run.manifest.get("inputs", {})
+    definition = next((s for s in run.manifest.get("steps", []) if s["key"] == step.key), {})
+    policy = effective_policy(inputs, definition)
+    refs = [
+        r
+        for r in inputs.get("references", [])
+        if policy.reference_ids is None or r["id"] in policy.reference_ids
+    ]
+    request_policy = {
+        "work_contract": actor.get("agent_config", {}).get("work_contract", {}),
+        "goal": run.manifest.get("config", {}).get("goal", ""),
+        "phase": step.phase,
+        "model_spec": actor.get("agent_config", {}).get("model", {}),
+        "work_context": context_for(session, run, step, refs, input_ids),
+    }
+    if enabled(request_policy):
+        work_quality = delivery_validation(session, step, content)
+    input_ids = lineage_ids(session, run, step, input_ids)
     digest, key = store.write(content)
     from workbench.resources.evidence import validate_citations
     from workbench.resources.scopes import check_cases
@@ -86,6 +109,7 @@ def publish_delivery(
         storage_key=key,
         input_refs=input_ids,
         validation={
+            **({"work_assurance": work_quality} if work_quality else {}),
             "web_citations": citations,
             "nonempty": True,
             "hash_verified": True,
@@ -100,6 +124,25 @@ def publish_delivery(
     )
     session.add(artifact)
     session.flush()
+    if work_quality:
+        from workbench.assurance.models import WorkRecord
+
+        quality = {
+            **work_quality,
+            "questions": [
+                {
+                    **q,
+                    "source_artifact_id": artifact.id,
+                    "owner_decision": False,
+                    "decision_for_artifact_id": None,
+                }
+                for q in work_quality.get("questions", [])
+            ],
+        }
+        artifact.validation = {**artifact.validation, "work_assurance": quality}
+        record = session.get(WorkRecord, step.id)
+        if record:
+            record.data = {**record.data, "validation": quality}
     publish_reply(session, run, step, artifact, content)
     emit(
         session,
@@ -134,6 +177,30 @@ def input_staleness(session, artifact):
                     "latest_version": latest.version if latest else None,
                 }
             )
+        elif source:
+            source_run = session.get(IssueRun, source.issue_run_id)
+            if source_run and source_run.conversation_id:
+                latest = session.scalar(
+                    select(Artifact)
+                    .join(IssueRun, IssueRun.id == Artifact.issue_run_id)
+                    .where(
+                        IssueRun.conversation_id == source_run.conversation_id,
+                        Artifact.output_slot == source.output_slot,
+                        Artifact.is_current.is_(True),
+                    )
+                    .order_by(Artifact.created_at.desc())
+                    .limit(1)
+                )
+                if latest and latest.id not in visited and latest.created_at > source.created_at:
+                    old.append(
+                        {
+                            "artifact_id": source.id,
+                            "version": source.version,
+                            "latest_id": latest.id,
+                            "latest_version": latest.version,
+                            "reason": "source_has_newer_generation",
+                        }
+                    )
     return old
 
 

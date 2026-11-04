@@ -193,6 +193,10 @@ def change_stage(
             )
         )
         return item
+    if data.stage == "completed":
+        from workbench.assurance.service import require_task_acceptance
+
+        require_task_acceptance(session, item)
     pending = pending_executions(session, item)
     if data.stage == "running" and any(e.status == "cancel_requested" for e in pending):
         raise Conflict("上次运行正在取消，请等待结束后再开始")

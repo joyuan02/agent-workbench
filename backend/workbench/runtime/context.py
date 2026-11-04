@@ -3,6 +3,7 @@ import json
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from workbench.assurance.experience import experience_text
 from workbench.errors import DomainError
 from workbench.policies import MAX_REQUEST_BYTES
 from workbench.runtime.artifacts import ArtifactStore, read_allowed_inputs
@@ -76,6 +77,7 @@ def build_request(session: Session, store: ArtifactStore, run: IssueRun, step: R
             "明确区分事实、推断和未验证假设。",
             quality_instructions(),
             config["instructions"],
+            experience_text(actor.snapshot),
             "角色 SOP：\n" + "\n".join(config["sop"]),
             *skill_sections,
         ]

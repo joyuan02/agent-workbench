@@ -6,7 +6,7 @@ from workbench.common import now
 from workbench.errors import Conflict
 from workbench.runtime.models import WorkerHeartbeat
 
-EXECUTION_PROTOCOL = 9
+EXECUTION_PROTOCOL = 10
 WORKER_PREFIX = f"worker-v{EXECUTION_PROTOCOL}-"
 
 

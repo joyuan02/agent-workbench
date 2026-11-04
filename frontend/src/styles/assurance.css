@@ -1,0 +1,124 @@
+.work-panel,
+.work-form {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.work-panel {
+  padding: 16px 4px;
+}
+.work-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.work-tabs button {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+}
+.work-tabs button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.work-entry,
+.work-contract,
+.work-profile {
+  border: 1px solid var(--border);
+  padding: 12px;
+  border-radius: 9px;
+  background: var(--surface);
+  margin-block: 8px;
+  min-width: 0;
+}
+.work-entry[open] > summary,
+.work-contract[open] > summary,
+.work-profile[open] > summary {
+  margin-bottom: 14px;
+}
+.work-entry summary,
+.work-contract summary,
+.work-profile summary {
+  cursor: pointer;
+}
+.work-entry p,
+.work-step p {
+  overflow-wrap: anywhere;
+}
+.work-entry .button {
+  margin-block: 6px;
+}
+.work-step {
+  border-top: 1px solid var(--border-soft);
+  padding-block: 12px;
+}
+.work-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding-block: 6px;
+  line-height: 1.5;
+}
+.work-choice input {
+  width: auto;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+.work-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.work-checkpoint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-block: 12px;
+  align-items: center;
+}
+.work-checkpoint > input {
+  flex: 1 1 280px;
+}
+.work-checkpoint label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.work-checkpoint input[type="checkbox"] {
+  width: auto;
+}
+.work-warning {
+  color: var(--warning);
+}
+.work-calculation {
+  padding: 12px;
+  background: var(--surface-raised);
+  border-radius: 7px;
+  margin-top: 12px;
+}
+.work-comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+.work-comparison-grid section {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  min-width: 0;
+  max-height: 65vh;
+  overflow: auto;
+}
+.task-panel-tabs {
+  flex-wrap: wrap;
+}
+@media (max-width: 680px) {
+  .work-pair {
+    grid-template-columns: 1fr;
+  }
+}

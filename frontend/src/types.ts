@@ -8,6 +8,8 @@ export type ModelSpec = {
   max_output_tokens: number;
 };
 export type AgentConfig = {
+  learned_rules?: import("./assurance/types").LearnedRule[];
+  work_contract?: import("./assurance/types").WorkContract;
   capability_ids?: string[];
   delivery_checks?: {
     kind: "json_object" | "required_keys" | "number_equals";

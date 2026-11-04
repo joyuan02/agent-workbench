@@ -1,4 +1,6 @@
 import { SkillSelector } from "../skills/SkillSelector";
+import { ContractEditor } from "../assurance/ContractEditor";
+import { LearnedRules } from "../assurance/LearnedRules";
 import { DeliveryRules } from "./DeliveryRules";
 import { AgentHistory } from "../agents/AgentHistory";
 import type { TaskLocation } from "../conversations/types";
@@ -24,6 +26,7 @@ import type {
 import { ErrorNote, Field, Modal } from "./ui";
 
 const emptyConfig: AgentConfig = {
+  work_contract: { version: 1, mode: "adaptive", checkpoints: [] },
   instructions: "",
   sop: [],
   skill_version_ids: [],
@@ -251,6 +254,21 @@ export function AgentEditor({
                 />
               </Field>
             </details>
+            <ContractEditor
+              value={config.work_contract}
+              sop={sop}
+              unsupported={driver?.kind === "agent_executor"}
+              onChange={(work_contract) =>
+                setConfig({ ...config, work_contract })
+              }
+            />
+            <LearnedRules
+              value={config.learned_rules ?? []}
+              onChange={(learned_rules) =>
+                setConfig({ ...config, learned_rules })
+              }
+              onOpenTask={onOpenTask}
+            />
             <DeliveryRules
               rules={config.delivery_checks ?? []}
               onChange={(delivery_checks) =>

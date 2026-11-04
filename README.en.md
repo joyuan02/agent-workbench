@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · [English](README.en.md)
 
-**Agent Workbench · v0.14.0**
+**Agent Workbench · v0.15.0**
 
 MAC is a multi-agent collaboration platform for personal use. Break a goal into tasks, assign responsibilities and models to AI agents, and arrange sequential handoffs, parallel analysis, or peer review. Manage source material, follow execution, and review deliverables in one workspace.
 
@@ -11,6 +11,8 @@ The platform brings **projects, tasks, agents, reference material, and execution
 [Quick start](#quick-start) · [Example workflow](#example-workflow) · [Optional features](#optional-features) · [Development and documentation](#development-and-documentation)
 
 The interface currently uses Chinese labels. Navigation instructions below include those labels; most linked reference documents are also in Chinese.
+
+v0.15 adds [work assurance and scoped experience](docs/work-assurance.md): explicit skill selection, evidence-bearing delivery checks, local calculations with units, versioned review/revision tasks, and owner-reviewed experience updates. Reanalysis can retain original sources and user requirements while excluding previous assistant answers. These checks distinguish structural compliance from factual verification and human acceptance.
 
 ## What you can do
 

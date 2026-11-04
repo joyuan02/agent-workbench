@@ -8,6 +8,7 @@ import type {
 } from "../conversations/types";
 import { useExecutionAction } from "../conversations/useExecutionAction";
 import { openExperiment, type TaskNavigationData } from "./types";
+import { WorkPanel } from "../assurance/WorkPanel";
 
 type LinkedExperiment = {
   id: string;
@@ -74,6 +75,7 @@ export function TaskInfoPanel({
       <div className="task-panel-tabs" role="tablist" aria-label="任务信息分类">
         {[
           ["overview", "概览"],
+          ["work", "工作检查"],
           ["children", "子任务"],
           ["members", "智能体"],
           ["artifacts", "成果"],
@@ -152,10 +154,20 @@ export function TaskInfoPanel({
           )}
           <ErrorNote message={control.error} />
           <p>
-            直接子任务{" "}
+            子任务验收{" "}
             <strong>
               {children.filter((c) => c.stage === "completed").length}／
               {children.length} 已完成
+            </strong>
+          </p>
+          <p>
+            子任务执行{" "}
+            <strong>
+              {
+                children.filter((c) => c.execution_status === "succeeded")
+                  .length
+              }
+              ／{children.length} 已结束
             </strong>
           </p>
           {!!nav.data?.dependencies.length && (
@@ -213,6 +225,14 @@ export function TaskInfoPanel({
             <p key={m.id}>{m.name}</p>
           ))}
         </div>
+      )}
+      {tab === "work" && (
+        <WorkPanel
+          key={task.id}
+          conversationId={task.id}
+          ownerAgentId={task.owner_agent_id}
+          onChanged={onChanged}
+        />
       )}
       {tab === "experiments" && (
         <div>

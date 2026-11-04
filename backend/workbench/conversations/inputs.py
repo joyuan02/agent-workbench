@@ -5,6 +5,7 @@ from copy import deepcopy
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from workbench.assurance.service import frozen_notebook, skill_profile
 from workbench.catalog.models import Agent
 from workbench.catalog.service import check_skills, latest_version
 from workbench.channels.service import snapshot_channel
@@ -87,9 +88,11 @@ def actor_snapshot(
         authorization,
         (frozen.get("effective_runtime") or {}).get("profile"),
     )
+    from workbench.assurance.experience import freeze_experiences
 
     return {
         **frozen,
+        "active_experiences": freeze_experiences(session, member, version.agent_id, config),
         "resolution": resolution,
         "execution_layers": deepcopy(overrides or []),
         "capabilities": capabilities,
@@ -105,7 +108,10 @@ def actor_snapshot(
         "responsibility": member.instructions,
         "channel": channel,
         "endpoint_fingerprint": fingerprint(settings.model_base_url.rstrip("/")),
-        "skills": [snapshot_skill(s) for s in check_skills(session, config["skill_version_ids"])],
+        "skills": [
+            {**snapshot_skill(s), "profile": skill_profile(session, s)}
+            for s in check_skills(session, config["skill_version_ids"])
+        ],
     }
 
 
@@ -267,6 +273,21 @@ def freeze_inputs(
         "attachment_refs": attachment_refs,
         "wait_for": waits,
     }
+    result["work_notebook"] = frozen_notebook(session, item)
+    from workbench.assurance.service import input_coverage
+    from workbench.errors import Conflict
+
+    coverage = input_coverage(session, result["work_notebook"], references)
+    if (
+        require_ready
+        and not waits
+        and not coverage["complete"]
+        and not result["work_notebook"]["data"].get("allow_partial_sources", False)
+    ):
+        raise Conflict(
+            "所需上游资料尚未齐备，请在引用输入中选择对应成果，或在工作台账明确允许部分评议",
+            details=coverage,
+        )
     if context_policy.mode != "strict":
         from workbench.projects.service import background_snapshot
 

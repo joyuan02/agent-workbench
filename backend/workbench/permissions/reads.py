@@ -61,14 +61,34 @@ def execute_read(session: Session, actor: Actor, name: str, data: dict) -> dict:
                 skill_allowed(session, actor, skill.id)
             except DomainError:
                 continue
-            rows.append({"id": skill.id, "name": skill.name, "description": skill.description})
+            from workbench.assurance.service import skill_profile
+
+            profile = (
+                skill_profile(session, skill) if len(rows) < 100 else {"revision": 0, "data": {}}
+            )
+            rows.append(
+                {
+                    "id": skill.id,
+                    "name": skill.name,
+                    "description": skill.description[:300],
+                    "routing_profile_revision": profile["revision"],
+                    "routing_summary": {
+                        key: profile["data"].get(key, "")[:200]
+                        for key in ("purpose", "use_when", "avoid_when")
+                    },
+                    "summary_only": True,
+                }
+            )
         return {"skills": rows[:100], "has_more": len(rows) > 100}
     skill_allowed(session, actor, data["skill_id"])
     skill = session.get(SkillVersion, data["skill_id"])
     if skill is None:
         raise NotFound("Skill")
     if name == "workbench_get_skill":
+        from workbench.assurance.service import skill_profile
+
         return {
+            "routing_profile": skill_profile(session, skill),
             "id": skill.id,
             "name": skill.name,
             "description": skill.description,

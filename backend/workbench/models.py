@@ -1,5 +1,12 @@
 """Explicit model registration for migrations. Domain modules own their tables."""
 
+from workbench.assurance.models import (
+    NotebookRevision,
+    SkillProfileRevision,
+    WorkComparison,
+    WorkReceipt,
+    WorkRecord,
+)
 from workbench.attachments.models import (
     Attachment,
     AttachmentJob,
@@ -53,6 +60,11 @@ from workbench.runtime.stream_models import StreamDraft
 from workbench.simulation.sessions import ScenarioComparison, ScenarioSession
 
 __all__ = [
+    "NotebookRevision",
+    "SkillProfileRevision",
+    "WorkComparison",
+    "WorkReceipt",
+    "WorkRecord",
     "Project",
     "SceneTemplate",
     "AgentExperiment",

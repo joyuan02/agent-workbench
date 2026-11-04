@@ -55,6 +55,8 @@ def validate_controls(driver, config):
         required.append("skills")
     if config.get("capability_ids"):
         required.append("platform_tools")
+    if config.get("work_contract", {}).get("mode", "off") != "off":
+        required.append("work_contract")
     missing = [key for key in required if controls.get(key) is not True]
     if missing:
         raise DomainError(

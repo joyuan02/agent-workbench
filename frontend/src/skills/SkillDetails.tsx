@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ProfileEditor } from "../assurance/ProfileEditor";
 import { Download, FileText } from "lucide-react";
 import { downloadSkillFile, request } from "../api";
 import { ErrorNote, Markdown, Modal } from "../components/ui";
@@ -50,6 +51,7 @@ export function SkillDetails({
   };
   return (
     <Modal title={skill.name} onClose={onClose} wide>
+      <ProfileEditor skillId={skill.id} />
       {skill.source.commit && (
         <p className="skill-source">
           {skill.source.repository} · {skill.source.commit.slice(0, 12)}

@@ -194,14 +194,62 @@ class IssueExecutor:
 
                 request = select_context(resolve_legacy_request(request))
                 request = prepare_request(session, run, step, request, self.artifacts)
-                request = enforce_budget(request)
                 from workbench.runtime.paused_results import ready_result
 
                 paused = ready_result(session, step, request)
+                from workbench.assurance.runtime import ready_submission
+                from workbench.runtime.results import ModelResult
+
+                submitted = ready_submission(session, step, request)
+                if submitted:
+                    submission_id, body, _quality = submitted
+                    prior = session.get(StepAttempt, submission_id)
+                    submission_result = ModelResult(body, prior.usage, "work_submission")
+                if not submitted:
+                    request = enforce_budget(request)
+            if submitted:
+                try:
+                    self._publish(
+                        lease,
+                        step_id,
+                        submission_id,
+                        request,
+                        submission_result,
+                        tool_delivery=True,
+                    )
+                    return
+                except DomainError as exc:
+                    if exc.code not in ("delivery_missing", "delivery_incomplete"):
+                        raise
+                    with self.database.transaction() as session:
+                        from workbench.assurance.models import WorkRecord
+
+                        self._guard_running(session, lease)
+                        step = session.get(RunStep, step_id)
+                        if step.delivery_repairs >= 1:
+                            raise
+                        step.delivery_repairs += 1
+                        record = session.get(WorkRecord, step_id)
+                        record.data = {
+                            **record.data,
+                            "state": "planned",
+                            "last_feedback": {
+                                "code": exc.code,
+                                "message": exc.message,
+                                "details": exc.details,
+                            },
+                        }
+                    continue
             if paused:
                 previous_id, frozen_request, completed = paused
                 self._publish(lease, step_id, previous_id, frozen_request, completed)
                 return
+            if request.get("work_needs_input"):
+                raise DomainError(
+                    "work_no_progress",
+                    "相同工作检查已连续三次未通过，草稿已保留；请补充资料或要求后重新分析："
+                    + request["work_needs_input"],
+                )
             if request.get("approval_pending"):
                 raise ApprovalRequired()
             if request.get("capability_pending"):

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-workbench"
-version = "0.14.1"
+version = "0.15.0"
 description = "A composable multi-agent workbench with versioned capabilities and runtime adapters."
 requires-python = ">=3.12"
 dependencies = [

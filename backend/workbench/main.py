@@ -9,6 +9,11 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
+from workbench.assurance import actions as _assurance_actions  # noqa: F401
+from workbench.assurance import comparison as _assurance_comparison  # noqa: F401
+from workbench.assurance import finalization as _assurance_finalization  # noqa: F401
+from workbench.assurance import learning as _assurance_learning  # noqa: F401
+from workbench.assurance.routes import router as assurance_router
 from workbench.attachments.routes import router as attachment_router
 from workbench.attachments.store import BlobStore
 from workbench.capabilities.authorization import CAPABILITY_AUTHORITY
@@ -195,6 +200,7 @@ def create_app(
 
     for router in (
         catalog_router,
+        assurance_router,
         attachment_router,
         capability_router,
         permission_router,

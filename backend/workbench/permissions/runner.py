@@ -14,10 +14,25 @@ from workbench.runtime.models import RunStep, StepAttempt
 
 
 def prepare_request(session, run, step, request, artifacts=None):
+    if "work_contract" not in request:
+        from workbench.assurance.runtime import context_for
+        from workbench.capabilities.service import selected_snapshot
+        from workbench.runtime.models import AgentRun
+
+        record = session.scalar(
+            select(AgentRun).where(AgentRun.issue_run_id == run.id, AgentRun.slot == step.slot)
+        )
+        snapshot = selected_snapshot(run, step, record)
+        request["work_contract"] = snapshot.get("agent_config", {}).get("work_contract", {})
+        request["bound_work_skills"] = snapshot.get("skills", [])
+        request["work_context"] = context_for(session, run, step, [], request.get("input_ids", []))
     research_only = run.manifest.get("inputs", {}).get("research_recheck_only", False)
-    if research_only:
+    read_only = research_only or run.manifest.get("inputs", {}).get("read_only_work", False)
+    if read_only:
         request["messages"][0]["content"] += (
             "\n本次只重新核验联网来源，不重复平台变更、工程写入或其他外部写操作；至少取得实际联网回执后再交付。"
+            if research_only
+            else "\n本轮只读取已授权资料并生成成果，不执行平台管理、工程写入或其他外部写操作。"
         )
         request["capabilities"] = [
             s for s in request.get("capabilities", []) if s.get("effect") in ("pure", "read")
@@ -39,12 +54,15 @@ def prepare_request(session, run, step, request, artifacts=None):
     request["tools"] = (
         [t for t in sets[0] if t["name"] in live_names] if step.phase != "gate" else []
     )
-    if research_only:
+    if read_only:
         request["tools"] = [
             t
             for t in request["tools"]
             if t["name"] in ("workbench_read_agents", "workbench_read_skills")
         ]
+    if run.manifest.get("comparison_id"):
+        # Paired candidates may use their frozen methods, never a newer live catalog.
+        request["tools"] = []
     if step.phase != "gate":
         from workbench.capabilities.service import live_check
 
@@ -76,7 +94,7 @@ def prepare_request(session, run, step, request, artifacts=None):
             "步骤必需功能未选择、未授权或缺少任务资源：" + ", ".join(missing),
         )
 
-    delegation = None if research_only else tool_definition(session, run, step)
+    delegation = None if read_only else tool_definition(session, run, step)
     if delegation:
         request["tools"].append(delegation)
         request["messages"][0]["content"] += (
@@ -142,11 +160,22 @@ def prepare_request(session, run, step, request, artifacts=None):
             for a in recent[-REPEAT_TOOL_TURNS:]
         ]
         if len(set(signatures)) == 1:
-            raise DomainError(
-                "repeated_tool_calls",
-                "连续请求相同工具及参数，已暂停以避免重复操作；可查看记录后继续执行",
-            )
+            names = {call["name"] for call in recent[-1].tool_response.get("tool_calls", [])}
+            if names and names <= {
+                "workbench_prepare_work",
+                "workbench_submit_work",
+                "workbench_check_calculation",
+            }:
+                request["work_needs_input"] = "连续重复相同工作工具与参数，请补充要求后重新分析"
+            else:
+                raise DomainError(
+                    "repeated_tool_calls",
+                    "连续请求相同工具及参数，已暂停以避免重复操作；可查看记录后继续执行",
+                )
     request["tool_receipts"] = []
+    from workbench.assurance.runtime import prepare_context
+
+    prepare_context(session, run, step, request)
     if run.manifest.get("inputs", {}).get("research_policy_version") == 2:
         request["messages"][0]["content"] += (
             "\n联网请求按保存回执执行，排队不等于已发送，搜索摘要不等于读过正文。"
@@ -173,6 +202,14 @@ def prepare_request(session, run, step, request, artifacts=None):
                     from workbench.attachments.observations import record_search
 
                     record_search(session, attempt, call, request, operation.result)
+            elif call["name"] in (
+                "workbench_prepare_work",
+                "workbench_submit_work",
+                "workbench_check_calculation",
+            ):
+                from workbench.assurance.runtime import perform as perform_work
+
+                operation = perform_work(session, run, step, attempt, call, request)
             elif call["name"].startswith("cap_"):
                 from workbench.capabilities.execution import add_source, prepare
 
@@ -221,6 +258,11 @@ def prepare_request(session, run, step, request, artifacts=None):
     from workbench.runtime.drafts import append_draft_guidance
 
     append_draft_guidance(session, step, request)
+    from workbench.assurance.models import WorkRecord
+
+    work = session.get(WorkRecord, step.id)
+    if work and work.data.get("state") == "needs_input":
+        request["work_needs_input"] = work.data.get("last_feedback", {}).get("message", "")
     update_manifest(request)
     return request
 

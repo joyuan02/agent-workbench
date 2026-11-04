@@ -213,7 +213,9 @@ def retry_execution(session, item, execution, settings, step_key=None, member_id
     return execution
 
 
-def rerun_from(session, item, execution, step_key, settings, store):
+def rerun_from(
+    session, item, execution, step_key, settings, store, *, transform=None, rerun_all=False
+):
     run = execution_run(session, execution)
     if not run or run.status in ACTIVE_STATUSES:
         raise Conflict("请先结束或取消当前执行，再从节点重跑")
@@ -221,7 +223,7 @@ def rerun_from(session, item, execution, step_key, settings, store):
     definitions = execution.plan["steps"]
     if step_key not in {s["key"] for s in definitions}:
         raise Conflict("请选择要重新执行的节点")
-    affected = {step_key}
+    affected = {s["key"] for s in definitions} if rerun_all else {step_key}
     while True:
         children = {
             s["key"]
@@ -324,6 +326,8 @@ def rerun_from(session, item, execution, step_key, settings, store):
         fresh["permissions"] = participant["permissions"]
         fresh["capability_authorization"] = deepcopy(frozen_authority(participant))
         participant.update(fresh)
+    if transform is not None:
+        inputs, plan = transform(inputs, plan)
     result = ConversationExecution(
         id=eid,
         conversation_id=item.id,

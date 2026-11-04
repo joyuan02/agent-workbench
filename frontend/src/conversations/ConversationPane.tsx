@@ -445,6 +445,10 @@ export function ConversationPane({
                 <ExecutionCard
                   key={execution.id}
                   execution={execution}
+                  conversationId={value.id}
+                  ownerAgentId={
+                    value.owner_agent_id ?? value.members[0]?.agent_id
+                  }
                   showNavigation={
                     value.executions.find(
                       (item) => item.run_id === execution.run_id,
@@ -590,6 +594,10 @@ export function ConversationPane({
                   {execution && execution.status !== "draft" && (
                     <ExecutionCard
                       execution={execution}
+                      conversationId={value.id}
+                      ownerAgentId={
+                        value.owner_agent_id ?? value.members[0]?.agent_id
+                      }
                       showNavigation={
                         value.executions.find(
                           (item) => item.run_id === execution.run_id,

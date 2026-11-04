@@ -351,7 +351,7 @@ def test_migration_removes_only_duplicate_grants_and_preserves_roles_history_and
     "owner,age,blocked",
     [
         ("worker-old", 0, True),
-        ("worker-v9-current", 0, False),
+        ("worker-v10-current", 0, False),
         ("worker-v8-old", 0, True),
         ("worker-v5-old", 0, True),
         ("worker-v4-old", 0, True),

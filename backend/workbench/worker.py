@@ -69,6 +69,9 @@ class Worker:
             reconcile_workflows(session)
             dispatch_pending(session)
             reconcile_task_stages(session)
+            from workbench.assurance.followups import reconcile as reconcile_work_checks
+
+            reconcile_work_checks(session, self.settings)
             from workbench.memory.service import cleanup
 
             cleanup(session)

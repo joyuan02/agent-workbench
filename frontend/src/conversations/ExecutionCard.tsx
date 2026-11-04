@@ -11,7 +11,8 @@ import { useExecutionAction } from "./useExecutionAction";
 import { StepDiagnostics } from "./StepDiagnostics";
 import { StepRecovery } from "./StepRecovery";
 import { ContextModal } from "../components/ContextModal";
-import { ErrorNote, Status } from "../components/ui";
+import { ErrorNote, Status, Modal } from "../components/ui";
+import { WorkPanel } from "../assurance/WorkPanel";
 import type { Execution, PlanStep, TaskStage } from "./types";
 import { ContinueExecution, durationLabel } from "./ExecutionPolicy";
 
@@ -64,16 +65,21 @@ export function ExecutionCard({
   onChanged,
   operations = [],
   showNavigation = true,
+  conversationId,
+  ownerAgentId,
 }: {
   execution: Execution;
   taskStage?: TaskStage;
   operations?: Operation[];
   showNavigation?: boolean;
+  conversationId?: string;
+  ownerAgentId?: string | null;
   onChanged: () => void;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [deliveryStep, setDeliveryStep] = useState<string>();
   const [audit, setAudit] = useState(false);
+  const [workOpen, setWorkOpen] = useState(false);
   const { act, busy, error } = useExecutionAction(execution.id, onChanged);
   const active = [
     "queued",
@@ -84,6 +90,15 @@ export function ExecutionCard({
   ].includes(execution.status);
   return (
     <div className="execution-card" data-testid="execution-card">
+      {workOpen && conversationId && (
+        <Modal title="工作检查与重分析" wide onClose={() => setWorkOpen(false)}>
+          <WorkPanel
+            conversationId={conversationId}
+            ownerAgentId={ownerAgentId}
+            onChanged={onChanged}
+          />
+        </Modal>
+      )}
       <button
         className="execution-heading"
         onClick={() => setExpanded((v) => !v)}
@@ -116,6 +131,14 @@ export function ExecutionCard({
       </button>
       {execution.run_id && showNavigation && (
         <ExecutionNavigation runId={execution.run_id} />
+      )}
+      {expanded && conversationId && (
+        <button
+          className="button secondary small"
+          onClick={() => setWorkOpen(true)}
+        >
+          工作检查与重分析
+        </button>
       )}
       {(expanded || active || execution.can_retry) && (
         <ErrorBoundary

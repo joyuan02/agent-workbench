@@ -3,7 +3,7 @@
 ENTRYPOINT_INLINE_CHARS = 8000
 
 
-def skill_context(skills, goal, *, script_execution=False):
+def skill_context(skills, goal, *, script_execution=False, catalog_only=False):
     sources = {}
     sections = []
     for skill in skills:
@@ -15,7 +15,9 @@ def skill_context(skills, goal, *, script_execution=False):
             "version_id": skill["id"],
             "hash": skill["content_hash"],
             "content": skill["content"],
-            "access": "loaded" if len(skill["content"]) <= ENTRYPOINT_INLINE_CHARS else "available",
+            "access": "loaded"
+            if not catalog_only and len(skill["content"]) <= ENTRYPOINT_INLINE_CHARS
+            else "available",
         }
         files = []
         if skill.get("manifest_version") == 2:
@@ -53,7 +55,7 @@ def skill_context(skills, goal, *, script_execution=False):
                 files.append({"source_id": rid, "readable": True})
         import json
 
-        loaded = len(skill["content"]) <= ENTRYPOINT_INLINE_CHARS
+        loaded = not catalog_only and len(skill["content"]) <= ENTRYPOINT_INLINE_CHARS
         sections.append(
             f"已绑定 Skill {skill['name']}（版本 {skill['id']}，入口来源 {identity}，入口状态：{'已加载' if loaded else '按需完整读取'}）：\n"
             + (skill["content"] if loaded else skill.get("description", ""))

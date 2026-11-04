@@ -56,6 +56,8 @@ def should_skip(session: Session, run: IssueRun, step: RunStep) -> bool:
 def publish_reply(
     session: Session, run: IssueRun, step: RunStep, artifact: Artifact, content: str
 ) -> None:
+    if run.manifest.get("comparison_id") and not run.conversation_id:
+        return
     if not run.manifest.get("conversation"):
         return
     if step.phase == "gate":

@@ -2,6 +2,7 @@ from typing import Self
 
 from pydantic import Field, field_validator, model_validator
 
+from workbench.assurance.schemas import LearnedRule, WorkContract
 from workbench.common import StrictModel
 from workbench.policies import MAX_GENERATION_TOKENS, MAX_SELECTED_CAPABILITIES
 from workbench.runtime.verification import DeliveryRule
@@ -26,6 +27,8 @@ class ModelSpec(StrictModel):
 
 
 class AgentConfig(StrictModel):
+    learned_rules: list[LearnedRule] = Field(default_factory=list, max_length=20)
+    work_contract: WorkContract = Field(default_factory=WorkContract)
     capability_ids: list[str] = Field(default_factory=list, max_length=MAX_SELECTED_CAPABILITIES)
     delivery_checks: list[DeliveryRule] = Field(default_factory=list, max_length=20)
     instructions: str = Field(min_length=1, max_length=20000)
