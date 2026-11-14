@@ -73,6 +73,9 @@ def assign_project(db, item, project_id, *, include_children=False, expected_pro
     rows = list(db.scalars(select(Conversation).where(Conversation.issue_id.in_(ids))))
     if len(rows) > 1 and not include_children:
         raise Conflict("此任务有子任务，请勾选整组移动；不会只移动父任务")
+    from workbench.project_workflows.reservations import assert_free
+
+    assert_free(db, *(child.id for child in rows))
     for child in rows:
         child.project_id = project_id
     return {"moved": len(rows), "project_id": project_id}
@@ -102,10 +105,7 @@ def validate_membership(db, data, item=None):
     return project_id
 
 
-def background_snapshot(db, item):
-    if not item.use_project_background or not item.project_id:
-        return None
-    project = get_project(db, item.project_id)
+def describe_background(project):
     if not project.background.strip():
         return None
     return {
@@ -115,6 +115,12 @@ def background_snapshot(db, item):
         "content": project.background,
         "content_hash": fingerprint(project.background),
     }
+
+
+def background_snapshot(db, item):
+    if not item.use_project_background or not item.project_id:
+        return None
+    return describe_background(get_project(db, item.project_id))
 
 
 def ancestor_chain(db, item):

@@ -288,6 +288,8 @@ def lineage_ids(session, run, step, input_ids):
         references = [r for r in references if r["id"] in policy.reference_ids]
     ids = list(input_ids)
     for ref in references:
+        if run.manifest.get("project_workflow_run_id") and ref.get("kind") == "artifact":
+            ids.append(ref["id"])
         if ref.get("kind") == "message" and ref.get("artifact_id"):
             message = session.get(Message, ref["id"])
             if (
@@ -299,12 +301,15 @@ def lineage_ids(session, run, step, input_ids):
     return list(dict.fromkeys(ids))
 
 
-def frozen_notebook(session, task):
+def frozen_notebook(session, task, *, include_shared=True):
     notebook = latest_notebook(session, task.id)
     from workbench.assurance.shared_parameters import prepare
 
-    effective, _local, shared = prepare(session, task, Notebook.model_validate(notebook["data"]))
-    notebook = {**notebook, "data": effective.model_dump(), **shared}
+    if include_shared:
+        effective, _local, shared = prepare(
+            session, task, Notebook.model_validate(notebook["data"])
+        )
+        notebook = {**notebook, "data": effective.model_dump(), **shared}
     return {
         **notebook,
         "content_hash": fingerprint(notebook),

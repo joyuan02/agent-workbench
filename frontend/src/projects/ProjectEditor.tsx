@@ -96,7 +96,7 @@ export function ProjectMoveDialog({
   tasks: { id: string; title: string; project_id?: string | null }[];
   projects: Project[];
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: (projectId: string | null) => void;
 }) {
   const [target, setTarget] = useState("");
   const [children, setChildren] = useState(true);
@@ -153,16 +153,19 @@ export function ProjectMoveDialog({
           setError(undefined);
           try {
             if (!preview) throw new Error("请等待移动范围核对完成");
-            await post("/project-task-moves", {
-              expected_preview_hash: preview.hash,
-              project_id: target || null,
-              conversation_ids: tasks.map((t) => t.id),
-              expected_projects: Object.fromEntries(
-                tasks.map((t) => [t.id, t.project_id ?? null]),
-              ),
-              include_children: children,
-            });
-            onSaved();
+            const result = await post<{ project_id: string | null }>(
+              "/project-task-moves",
+              {
+                expected_preview_hash: preview.hash,
+                project_id: target || null,
+                conversation_ids: tasks.map((t) => t.id),
+                expected_projects: Object.fromEntries(
+                  tasks.map((t) => [t.id, t.project_id ?? null]),
+                ),
+                include_children: children,
+              },
+            );
+            onSaved(result.project_id);
           } catch (cause) {
             setError(cause instanceof Error ? cause.message : "移动失败");
             setPreviewRevision((v) => v + 1);

@@ -6,7 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from workbench.assurance.service import frozen_notebook, skill_profile
-from workbench.catalog.models import Agent
+from workbench.catalog.models import Agent, AgentVersion
 from workbench.catalog.service import check_skills, latest_version
 from workbench.channels.service import snapshot_channel
 from workbench.common import fingerprint
@@ -46,8 +46,10 @@ def actor_snapshot(
     settings: Settings,
     execution_id: str | None = None,
     overrides: list | None = None,
+    *,
+    pinned_version: AgentVersion | None = None,
 ) -> dict:
-    version = latest_version(session, member.agent_version_id)
+    version = pinned_version or latest_version(session, member.agent_version_id)
     if session.get(Agent, version.agent_id).deleted_at is not None:
         raise NotFound("智能体（已删除）")
     from workbench.framework.resolution import resolve
@@ -82,6 +84,15 @@ def actor_snapshot(
     from workbench.capabilities.service import freeze_capabilities
 
     authorization = freeze_authority(session, version.agent_id)
+    if pinned_version:
+        current = set(authorization["capability_ids"])
+        allowed = [
+            identity for identity in version.config.get("capability_ids", []) if identity in current
+        ]
+        authorization = {**authorization, "capability_ids": allowed}
+        config["capability_ids"] = [
+            identity for identity in config.get("capability_ids", []) if identity in allowed
+        ]
     capabilities = freeze_capabilities(
         session,
         config.get("capability_ids", []),
@@ -123,6 +134,8 @@ def freeze_inputs(
     participants=None,
     *,
     require_ready: bool = True,
+    check_coverage: bool = True,
+    include_shared_parameters: bool = True,
 ) -> dict:
     from workbench.resources.scopes import freeze_resources, message_visible, require_message
 
@@ -273,13 +286,16 @@ def freeze_inputs(
         "attachment_refs": attachment_refs,
         "wait_for": waits,
     }
-    result["work_notebook"] = frozen_notebook(session, item)
+    result["work_notebook"] = frozen_notebook(
+        session, item, include_shared=include_shared_parameters
+    )
     from workbench.assurance.service import input_coverage
     from workbench.errors import Conflict
 
     coverage = input_coverage(session, result["work_notebook"], references)
     if (
-        require_ready
+        check_coverage
+        and require_ready
         and not waits
         and not coverage["complete"]
         and not result["work_notebook"]["data"].get("allow_partial_sources", False)

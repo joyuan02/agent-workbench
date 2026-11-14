@@ -36,6 +36,9 @@ def reconcile(session, settings):
     for record, step, run in rows:
         if record.data.get("followup"):
             continue
+        if run.manifest.get("project_workflow_run_id"):
+            record.data = {**record.data, "followup": {"status": "project_workflow"}}
+            continue
         if run.manifest.get("inputs", {}).get("finalization"):
             record.data = {
                 **record.data,

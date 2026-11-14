@@ -1,0 +1,41 @@
+.qq-connections {
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+  padding-top: 16px;
+}
+
+.qq-heading,
+.qq-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.qq-heading {
+  justify-content: space-between;
+  margin-top: 16px;
+}
+
+.qq-heading h3,
+.qq-aliases h4,
+.qq-publication-history h4 {
+  margin: 0;
+}
+
+.qq-target,
+.qq-aliases,
+.qq-publication-history {
+  margin: 12px 0;
+}
+
+.qq-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: 12px;
+}
+
+.qq-publication-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

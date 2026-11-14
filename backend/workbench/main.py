@@ -33,7 +33,11 @@ from workbench.experiments.routes import router as experiment_router
 from workbench.issues.routes import router as issue_router
 from workbench.memory.routes import router as memory_router
 from workbench.permissions.routes import router as permission_router
+from workbench.project_workflows.routes import router as project_workflow_router
+from workbench.project_workflows.setup import seed_builtin
 from workbench.projects.routes import router as project_router
+from workbench.qq_integration.routes import router as qq_router
+from workbench.qq_integration.service import QQConnector
 from workbench.request_limits import RequestBodyLimit
 from workbench.resources.routes import router as resource_router
 from workbench.runtime.artifacts import ArtifactStore
@@ -62,9 +66,15 @@ def create_app(
             seed_workspace(database)
         with database.transaction() as db:
             import_existing_issues(db)
-        yield
-        if owns_database:
-            database.close()
+            seed_builtin(db)
+        connector = _app.state.qq
+        await connector.start()
+        try:
+            yield
+        finally:
+            await connector.close()
+            if owns_database:
+                database.close()
 
     from workbench.version import VERSION
 
@@ -73,6 +83,7 @@ def create_app(
     app.state.settings = settings
     app.state.artifacts = ArtifactStore(settings.resolved_artifact_dir())
     app.state.attachments = BlobStore(settings.resolved_attachment_dir())
+    app.state.qq = QQConnector(database, settings, app.state.artifacts)
 
     @app.middleware("http")
     async def request_boundary(request: Request, call_next):
@@ -183,6 +194,8 @@ def create_app(
                 "private_sessions": True,
                 "natural_handoffs": True,
                 "cross_issue_dependencies": True,
+                "project_workflows": True,
+                "qq_integration": True,
                 "model_api": True,
                 "streaming": True,
                 "task_memory": True,
@@ -216,6 +229,8 @@ def create_app(
         resource_router,
         scenario_router,
         project_router,
+        project_workflow_router,
+        qq_router,
         experiment_center_router,
     ):
         app.include_router(router, prefix="/api")

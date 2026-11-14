@@ -44,6 +44,23 @@ export function TaskNavigation({
         ))}
         <span className="breadcrumb-separator">›</span>
         <span aria-current="page">{task.task_code ?? "当前任务"}</span>
+        {!!nav.data?.children.length && task.project_id && !task.deleted_at && (
+          <button
+            onClick={() =>
+              window.dispatchEvent(
+                new CustomEvent("workbench-project-view", {
+                  detail: {
+                    projectId: task.project_id,
+                    view: "workflows",
+                    parentConversationId: task.id,
+                  },
+                }),
+              )
+            }
+          >
+            工作流
+          </button>
+        )}
         {!task.deleted_at && (
           <button
             className="breadcrumb-move"
@@ -78,11 +95,15 @@ export function TaskNavigation({
           tasks={[task]}
           projects={projects.data ?? []}
           onClose={() => setMoving(false)}
-          onSaved={() => {
+          onSaved={(projectId) => {
             setMoving(false);
             nav.refresh();
             onChanged();
-            window.dispatchEvent(new Event("workbench-project-refresh"));
+            window.dispatchEvent(
+              new CustomEvent("workbench-project-refresh", {
+                detail: { movedConversationId: task.id, projectId },
+              }),
+            );
           }}
         />
       )}

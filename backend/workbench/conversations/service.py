@@ -269,6 +269,9 @@ def submit_message(
         if existing.request_hash != digest:
             raise Conflict("同一请求标识不能用于不同的消息")
         return existing
+    from workbench.project_workflows.reservations import assert_free
+
+    assert_free(session, item.id)
     from workbench.runtime.execution_policy import inherit_request
 
     data = inherit_request(data, item)

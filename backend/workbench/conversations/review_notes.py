@@ -113,6 +113,8 @@ def create_note(session, item, data, key):
 
 
 def notes_for_step(session, run, step):
+    if run.manifest.get("project_workflow_run_id"):
+        return []
     frozen = step.input_bindings.get("notes") if step.input_bindings.get("frozen") else None
     if frozen is not None:
         rows = [session.get(ReviewNote, identity) for identity in frozen]

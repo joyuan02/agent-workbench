@@ -113,6 +113,11 @@ def dispatch_pending(session: Session) -> None:
             "live_handoffs": execution.plan.get("live_handoffs", False),
             "delegation": execution.plan.get("delegation", {}),
             "execution_id": execution.id,
+            **(
+                {"project_workflow_run_id": execution.plan["project_workflow_run_id"]}
+                if execution.plan.get("project_workflow_run_id")
+                else {}
+            ),
             "title": item.title,
             "config": {
                 "goal": execution.plan.get("goal", message.content),

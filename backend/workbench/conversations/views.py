@@ -38,9 +38,21 @@ def describe_conversation(session: Session, item: Conversation) -> dict:
         else None
     )
     from workbench.issues.identity import task_code
+    from workbench.project_workflows.models import ProjectWorkflowRun
+    from workbench.project_workflows.reservations import reservation_for
+
+    reservation = reservation_for(session, item.id) if item.kind == "workspace" else None
+    project_run = session.get(ProjectWorkflowRun, reservation.run_id) if reservation else None
 
     return {
         "id": item.id,
+        "project_workflow": {
+            "run_id": reservation.run_id,
+            "workflow_id": project_run.project_workflow_id,
+            "node_key": reservation.node_key,
+        }
+        if project_run
+        else None,
         "task_code": task_code(issue),
         "deleted_at": issue.deleted_at if issue else None,
         "active_task_execution_id": item.active_task_execution_id,

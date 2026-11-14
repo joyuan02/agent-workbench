@@ -298,7 +298,7 @@ export function ConversationPane({
               )}
               <button
                 className="button ghost"
-                disabled={!!value.deleted_at}
+                disabled={!!value.deleted_at || !!value.project_workflow}
                 onClick={() => setMembers(true)}
               >
                 <Users size={15} />
@@ -306,7 +306,7 @@ export function ConversationPane({
               </button>
               <button
                 className="icon-button"
-                disabled={!!value.deleted_at}
+                disabled={!!value.deleted_at || !!value.project_workflow}
                 aria-label="编辑会话"
                 title="编辑"
                 onClick={() => setEditing(true)}
@@ -315,7 +315,7 @@ export function ConversationPane({
               </button>
               <button
                 className="icon-button"
-                disabled={!!value.deleted_at}
+                disabled={!!value.deleted_at || !!value.project_workflow}
                 aria-label={value.archived ? "恢复会话" : "归档会话"}
                 title={value.archived ? "恢复" : "归档"}
                 onClick={() => void changeArchive()}
@@ -326,6 +326,7 @@ export function ConversationPane({
                 <button
                   className="icon-button danger-text"
                   aria-label="删除任务"
+                  disabled={!!value.project_workflow}
                   title="删除任务"
                   onClick={() => setDeleting(true)}
                 >
@@ -346,17 +347,42 @@ export function ConversationPane({
               />
             </div>
           )}
-          {value.kind === "workspace" && !value.deleted_at && (
-            <TaskControls
-              task={value}
-              agents={agents}
-              onEdit={() => setEditing(true)}
-              onChanged={() => {
-                detail.refresh();
-                onChanged();
-              }}
-            />
+          {value.project_workflow && (
+            <div className="deleted-task-banner">
+              <span>任务正在由项目工作流执行</span>
+              <button
+                className="button"
+                onClick={() => {
+                  const link = value.project_workflow!;
+                  window.dispatchEvent(
+                    new CustomEvent("workbench-project-view", {
+                      detail: {
+                        projectId: value.project_id,
+                        view: "workflows",
+                        workflowId: link.workflow_id,
+                        workflowRunId: link.run_id,
+                      },
+                    }),
+                  );
+                }}
+              >
+                打开工作流运行
+              </button>
+            </div>
           )}
+          {value.kind === "workspace" &&
+            !value.deleted_at &&
+            !value.project_workflow && (
+              <TaskControls
+                task={value}
+                agents={agents}
+                onEdit={() => setEditing(true)}
+                onChanged={() => {
+                  detail.refresh();
+                  onChanged();
+                }}
+              />
+            )}
           {value.description && (
             <details className="task-description">
               <summary>
@@ -636,7 +662,7 @@ export function ConversationPane({
               查看新消息 ↓
             </button>
           )}
-          {!value.deleted_at && (
+          {!value.deleted_at && !value.project_workflow && (
             <>
               {value.kind === "private" && (
                 <DiagnosticPanel conversationId={id} />

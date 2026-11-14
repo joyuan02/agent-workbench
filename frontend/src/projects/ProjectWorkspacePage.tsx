@@ -29,6 +29,7 @@ import type { Conversation, Message, Reference } from "../conversations/types";
 import type { WorkspaceProps } from "../pages/WorkspacePage";
 import { ExperimentCenterPage } from "../experiments/ExperimentCenterPage";
 import { ProjectEditor, ProjectMoveDialog } from "./ProjectEditor";
+import { ProjectWorkflows } from "./workflows/ProjectWorkflows";
 import type { Project, SearchPage } from "./types";
 
 function saved(key: string, fallback: string) {
@@ -47,27 +48,32 @@ export function ProjectWorkspacePage({
   focus,
   requestedView,
 }: WorkspaceProps) {
-  const [projectId, setProjectId] = useState(() =>
-    saved("workbench-project", "all"),
+  const [projectId, setProjectId] = useState(
+    () =>
+      new URLSearchParams(location.search).get("workflow_project") ||
+      saved("workbench-project", "all"),
   );
-  const [view, setView] = useState<"board" | "list" | "task" | "experiments">(
-    () => {
-      const previous = saved(
-        "workbench-workspace-view",
-        selectedId ? "task" : "board",
-      );
-      return (
-        ["board", "list", "experiments"].includes(previous) ||
-        (previous === "task" && selectedId)
-          ? previous
-          : "board"
-      ) as "board" | "list" | "task" | "experiments";
-    },
-  );
+  const [view, setView] = useState<
+    "board" | "list" | "task" | "experiments" | "workflows"
+  >(() => {
+    if (new URLSearchParams(location.search).has("workflow_project"))
+      return "workflows";
+    const previous = saved(
+      "workbench-workspace-view",
+      selectedId ? "task" : "board",
+    );
+    return (
+      ["board", "list", "experiments", "workflows"].includes(previous) ||
+      (previous === "task" && selectedId)
+        ? previous
+        : "board"
+    ) as "board" | "list" | "task" | "experiments" | "workflows";
+  });
   const [navCollapsed, setNavCollapsed] = useState(
     () => saved("workbench-project-sidebar", "open") === "closed",
   );
   const [experimentCreate, setExperimentCreate] = useState(0);
+  const [workflowParent, setWorkflowParent] = useState<string>();
   const [experimentReady, setExperimentReady] = useState(false);
   const [filter, setFilter] = useState<"active" | "archived" | "deleted">(
     "active",
@@ -114,7 +120,7 @@ export function ProjectWorkspacePage({
   if (owner) parameters.set("owner", owner);
   if (executionStatus) parameters.set("execution_status", executionStatus);
   const tasks = useQuery<SearchPage>(
-    view === "board" || view === "experiments"
+    view === "board" || view === "experiments" || view === "workflows"
       ? null
       : "/task-search?" + parameters.toString(),
     5000,
@@ -148,6 +154,14 @@ export function ProjectWorkspacePage({
     } catch {
       /* In-memory navigation remains available. */
     }
+    if (view !== "workflows") {
+      const url = new URL(location.href);
+      if (url.searchParams.has("workflow_project")) {
+        for (const key of ["workflow_project", "workflow", "workflow_run"])
+          url.searchParams.delete(key);
+        history.replaceState(history.state, "", url);
+      }
+    }
   }, [projectId, view, navCollapsed]);
   useEffect(() => {
     if (requestedView) setView(requestedView.view);
@@ -174,7 +188,21 @@ export function ProjectWorkspacePage({
     const projectView = (e: Event) => {
       const d = (e as CustomEvent).detail;
       setProjectId(d.projectId ?? "all");
-      setView(d.view === "experiments" ? "experiments" : "board");
+      setView(
+        d.view === "experiments"
+          ? "experiments"
+          : d.view === "workflows"
+            ? "workflows"
+            : "board",
+      );
+      setWorkflowParent(d.parentConversationId);
+      if (d.workflowId && d.workflowRunId) {
+        const url = new URL(location.href);
+        url.searchParams.set("workflow_project", d.projectId);
+        url.searchParams.set("workflow", d.workflowId);
+        url.searchParams.set("workflow_run", d.workflowRunId);
+        history.replaceState(history.state, "", url);
+      }
       setSearch("");
       setStage("");
     };
@@ -189,17 +217,24 @@ export function ProjectWorkspacePage({
       setExperimentFocus({ kind: d.kind, id: d.id });
       setView("experiments");
     };
+    const refreshProject = (e: Event) => {
+      const moved = (e as CustomEvent).detail;
+      if (moved && moved.movedConversationId === selectedId) {
+        setProjectId(moved.projectId ?? "unassigned");
+      }
+      refresh();
+    };
     window.addEventListener("workbench-project-view", projectView);
     window.addEventListener("workbench-create-child", child);
-    window.addEventListener("workbench-project-refresh", refresh);
+    window.addEventListener("workbench-project-refresh", refreshProject);
     window.addEventListener("workbench-experiment", experiment);
     return () => {
       window.removeEventListener("workbench-project-view", projectView);
       window.removeEventListener("workbench-create-child", child);
-      window.removeEventListener("workbench-project-refresh", refresh);
+      window.removeEventListener("workbench-project-refresh", refreshProject);
       window.removeEventListener("workbench-experiment", experiment);
     };
-  }, [refresh]);
+  }, [refresh, selectedId]);
   useEffect(() => {
     if (!listOpen) return;
     const escape = (e: KeyboardEvent) => {
@@ -515,21 +550,23 @@ export function ProjectWorkspacePage({
                   <Settings2 size={16} />
                 </button>
               )}
-              <button
-                className="button primary project-create"
-                disabled={
-                  (view === "experiments" && !experimentReady) ||
-                  (view !== "experiments" && !!chosen?.archived)
-                }
-                onClick={
-                  view === "experiments"
-                    ? () => setExperimentCreate((v) => v + 1)
-                    : newTask
-                }
-              >
-                <Plus size={16} />
-                {view === "experiments" ? "新建实验" : "新建任务"}
-              </button>
+              {view !== "workflows" && (
+                <button
+                  className="button primary project-create"
+                  disabled={
+                    (view === "experiments" && !experimentReady) ||
+                    (view !== "experiments" && !!chosen?.archived)
+                  }
+                  onClick={
+                    view === "experiments"
+                      ? () => setExperimentCreate((v) => v + 1)
+                      : newTask
+                  }
+                >
+                  <Plus size={16} />
+                  {view === "experiments" ? "新建实验" : "新建任务"}
+                </button>
+              )}
             </header>
             <div className="project-toolbar">
               <nav className="project-view-tabs" aria-label="项目视图">
@@ -538,24 +575,27 @@ export function ProjectWorkspacePage({
                     ["board", "看板"],
                     ["list", "列表"],
                     ["experiments", "场景实验"],
+                    ["workflows", "工作流"],
                   ] as const
-                ).map(([id, label]) => (
-                  <button
-                    key={id}
-                    className={view === id ? "active" : ""}
-                    aria-pressed={view === id}
-                    onClick={() => {
-                      setView(id);
-                      closeList();
-                    }}
-                  >
-                    {id === "experiments" && <FlaskConical size={14} />}
-                    {label}
-                  </button>
-                ))}
+                )
+                  .filter(([id]) => id !== "workflows" || chosen)
+                  .map(([id, label]) => (
+                    <button
+                      key={id}
+                      className={view === id ? "active" : ""}
+                      aria-pressed={view === id}
+                      onClick={() => {
+                        setView(id);
+                        closeList();
+                      }}
+                    >
+                      {id === "experiments" && <FlaskConical size={14} />}
+                      {label}
+                    </button>
+                  ))}
               </nav>
-              {view !== "experiments" && searchField}
-              {view !== "experiments" && (
+              {view !== "experiments" && view !== "workflows" && searchField}
+              {view !== "experiments" && view !== "workflows" && (
                 <details
                   className="project-filter-options"
                   onKeyDown={(e) => {
@@ -689,7 +729,19 @@ export function ProjectWorkspacePage({
           />
         ) : (
           <div className="project-canvas">
-            {view === "experiments" ? (
+            {view === "workflows" ? (
+              chosen ? (
+                <ProjectWorkflows
+                  key={`${chosen.id}/${workflowParent || ""}`}
+                  projectId={chosen.id}
+                  agents={agents}
+                  openTask={open}
+                  parentHint={workflowParent}
+                />
+              ) : (
+                <p>选择具体项目后使用工作流。</p>
+              )
+            ) : view === "experiments" ? (
               <ExperimentCenterPage
                 projectId={projectId}
                 onOpenTask={onOpenTask}

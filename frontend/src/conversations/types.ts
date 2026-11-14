@@ -38,6 +38,11 @@ export type Member = {
   model: ModelSpec;
 };
 export type Conversation = {
+  project_workflow?: {
+    run_id: string;
+    workflow_id: string;
+    node_key: string;
+  } | null;
   project_id?: string | null;
   use_project_background?: boolean;
   control_execution_id?: string | null;

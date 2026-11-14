@@ -157,6 +157,9 @@ def delete_task(session, item, data, key):
         row.issue_id: row
         for row in session.scalars(select(Conversation).where(Conversation.issue_id.in_(ids)))
     }
+    from workbench.project_workflows.reservations import assert_free
+
+    assert_free(session, *(wrapper.id for wrapper in wrappers.values()))
     for issue in selected:
         wrapper = wrappers.get(issue.id)
         if wrapper:

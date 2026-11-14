@@ -67,6 +67,11 @@ class Worker:
             reconcile_approvals(session)
             resolve_dependencies(session)
             reconcile_workflows(session)
+            from workbench.project_workflows.execution import (
+                reconcile as reconcile_project_workflows,
+            )
+
+            reconcile_project_workflows(session, self.issues.artifacts)
             dispatch_pending(session)
             reconcile_task_stages(session)
             from workbench.assurance.followups import reconcile as reconcile_work_checks

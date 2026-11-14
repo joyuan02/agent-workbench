@@ -123,7 +123,9 @@ def sync_budget(session, item, execution, run):
         workflow.max_calls = max(configured, workflow.used_calls)
 
 
-def retry_execution(session, item, execution, settings, step_key=None, member_ids=None):
+def retry_execution(
+    session, item, execution, settings, step_key=None, member_ids=None, *, frozen=False
+):
     run = execution_run(session, execution)
     if run:
         other = session.scalar(
@@ -137,7 +139,8 @@ def retry_execution(session, item, execution, settings, step_key=None, member_id
         )
         if other:
             raise Conflict("任务中还有其他运行或暂停的执行，请先处理当前执行")
-        sync_budget(session, item, execution, run)
+        if not frozen:
+            sync_budget(session, item, execution, run)
     if not run:
         if execution.status != "failed":
             raise Conflict("当前执行没有可重试的失败节点")
@@ -182,7 +185,8 @@ def retry_execution(session, item, execution, settings, step_key=None, member_id
         raise DomainError(
             "budget_exhausted", "调用额度已耗尽；请调整任务调用上限后重试，消耗记录会保留"
         )
-    refresh_retry_actors(session, execution, run, failed, settings)
+    if not frozen:
+        refresh_retry_actors(session, execution, run, failed, settings)
     for step in failed:
         for attempt in session.scalars(
             select(StepAttempt).where(
@@ -207,7 +211,7 @@ def retry_execution(session, item, execution, settings, step_key=None, member_id
         run.id,
         "retry_requested",
         steps=[s.key for s in failed],
-        configuration="current",
+        configuration="frozen" if frozen else "current",
         preserved_calls=run.used_calls,
     )
     return execution
@@ -365,6 +369,9 @@ def execute_action(session, item, execution, data, key, settings, store):
         if previous.request_hash != digest:
             raise Conflict("同一请求标识不能用于不同操作")
         return session.get(ConversationExecution, previous.result_execution_id)
+    from workbench.project_workflows.reservations import assert_free
+
+    assert_free(session, item.id)
     if not recoverable_in_current_round(item, execution) and data.action in (
         "retry",
         "rerun",

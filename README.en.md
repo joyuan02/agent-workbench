@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · [English](README.en.md)
 
-**Agent Workbench · v0.15.0**
+**Agent Workbench · v0.17.0**
 
 MAC is a multi-agent collaboration platform for personal use. Break a goal into tasks, assign responsibilities and models to AI agents, and arrange sequential handoffs, parallel analysis, or peer review. Manage source material, follow execution, and review deliverables in one workspace.
 
@@ -15,6 +15,8 @@ The interface currently uses Chinese labels. Navigation instructions below inclu
 v0.15 adds [work assurance and scoped experience](docs/work-assurance.md): explicit skill selection, evidence-bearing delivery checks, local calculations with units, versioned review/revision tasks, and owner-reviewed experience updates. Reanalysis can retain original sources and user requirements while excluding previous assistant answers. These checks distinguish structural compliance from factual verification and human acceptance.
 
 ## What you can do
+
+Open a project's **Workflows (工作流)** to build a flow from scratch, from a template, or from parent and child tasks. Assign your own agent versions, pass specific deliverables between steps, and record human inputs and acceptance decisions for each run. See the [project workflow guide](docs/PROJECT_WORKFLOW_SPEC.md).
 
 - **Research and reports**: Have a researcher gather material, a reviewer check the evidence, and a writer assemble the findings. Keep sources and each agent's deliverables.
 - **Compare proposals and prepare decisions**: Ask agents for independent perspectives, then have another agent synthesize them, with explicit control over shared inputs.
@@ -130,6 +132,12 @@ Do not append `/responses` or `/chat/completions` to the model API base URL. Con
 Closing the browser does not stop the API or Worker. Keep the device running while tasks execute, and use the commands above to check or stop the services.
 
 ## Optional features
+
+### QQ robots
+
+Open **Settings → Service connections → QQ Robot** to set up a coordinator and optionally give selected user-created agents their own QQ robot identities. The coordinator can preflight and start approved project workflows and query their status. Authorized users can ask an individual agent for a reply. The workbench retains the full reports and handles human input and acceptance. A workbench operator can send a reviewed step summary through an approved robot in a paired group.
+
+Install the optional SDK from the project folder with `.\.venv\Scripts\python.exe -X utf8 -m pip install -e '.[qq]'` on Windows, or `.venv/bin/python -m pip install -e '.[qq]'` on macOS/Linux. Restart MAC and enter the credentials from the [QQ Developer Platform](https://q.qq.com/). A group administrator adds each robot in QQ, then follows the pairing-code and proof confirmation in MAC. See the [release notes](docs/releases/v0.17.0.md) for setup and commands.
 
 Basic chat and task collaboration do not require Docker. Enable additional capabilities as needed:
 

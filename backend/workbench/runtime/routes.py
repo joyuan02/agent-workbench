@@ -79,14 +79,19 @@ def get_run(workflow_id: str, db: SessionDep):
 
 @router.post("/issue-runs/{run_id}/actions")
 def action(run_id: str, data: RunAction, request: Request, db: SessionDep):
+    from workbench.issues.service import lock_graph
+    from workbench.project_workflows.reservations import assert_free
+
+    lock_graph(db)
+    current = db.get(IssueRun, run_id)
+    if current and current.conversation_id:
+        assert_free(db, current.conversation_id)
     if data.action == "retry":
         from workbench.common import new_id
         from workbench.conversations.models import Conversation, ConversationExecution
         from workbench.conversations.recovery import execute_action
         from workbench.conversations.schemas import ExecutionAction
-        from workbench.issues.service import lock_graph
 
-        lock_graph(db)
         run = db.get(IssueRun, run_id)
         if run and run.conversation_id:
             execution = db.scalar(

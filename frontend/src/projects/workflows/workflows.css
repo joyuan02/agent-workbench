@@ -1,0 +1,96 @@
+.project-workflows {
+  width: min(920px, 100%);
+  margin-inline: auto;
+}
+
+.workflow-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.workflow-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.workflow-actions :is(h2, h3) {
+  margin: 0 auto 0 0;
+}
+.workflow-card {
+  border: 1px solid var(--line, #d5deea);
+  border-radius: 10px;
+  padding: 14px;
+}
+.workflow-card > summary {
+  cursor: pointer;
+}
+.workflow-card > summary + div {
+  padding-top: 14px;
+}
+.workflow-stack label {
+  display: grid;
+  gap: 5px;
+}
+.workflow-stack label.workflow-check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.workflow-stack :is(select, input:not([type="checkbox"]), textarea) {
+  max-width: 100%;
+  min-height: 34px;
+}
+.workflow-stack textarea {
+  width: 100%;
+}
+.workflow-stack fieldset {
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line, #d5deea);
+}
+.workflow-stack legend {
+  padding-inline: 5px;
+  font-weight: 600;
+}
+.workflow-card .button,
+.workflow-stack > .button {
+  align-self: flex-start;
+}
+.workflow-status {
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: var(--surface-raised, #25374d18);
+  font-size: 0.88rem;
+}
+.workflow-status:is(
+  .status-awaiting_review,
+  .status-awaiting_input,
+  .status-blocked
+) {
+  border: 1px solid currentColor;
+}
+.workflow-result-preview {
+  max-height: 360px;
+  overflow: auto;
+  padding: 10px;
+  border: 1px solid var(--line, #d5deea);
+  border-radius: 7px;
+}
+.workflow-record {
+  padding-inline-start: 10px;
+  border-inline-start: 2px solid var(--line, #d5deea);
+}
+.workflow-record p {
+  margin: 5px 0;
+}
+
+@media (max-width: 700px) {
+  .workflow-card {
+    padding: 10px;
+  }
+  .workflow-actions > :is(input, select) {
+    width: 100%;
+  }
+}

@@ -158,8 +158,10 @@ def start_workflow(
     ids = [node["issue_id"] for node in snapshot["nodes"]]
     from workbench.conversations.models import Conversation
     from workbench.conversations.stages import record_transition
+    from workbench.project_workflows.reservations import assert_free
 
     for item in session.scalars(select(Conversation).where(Conversation.issue_id.in_(ids))):
+        assert_free(session, item.id)
         if item.stage != "running":
             record_transition(session, item, item.stage, "running", "legacy:" + new_id(), "", [])
     active = session.scalar(

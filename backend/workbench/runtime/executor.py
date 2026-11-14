@@ -183,6 +183,17 @@ class IssueExecutor:
                 if run.status != "running":
                     return
                 step = session.get(RunStep, step_id)
+                if run.manifest.get("project_workflow_run_id"):
+                    from workbench.project_workflows.execution import checked_actor
+
+                    definition = next(
+                        item for item in run.manifest["steps"] if item["key"] == step.key
+                    )
+                    checked_actor(
+                        session,
+                        run.manifest["participants"][0],
+                        definition.get("required_capability_ids", []),
+                    )
                 if should_skip(session, run, step):
                     step.status = "skipped"
                     emit(session, run.workflow_run_id, run.id, "step_skipped", step=step.key)

@@ -11,6 +11,7 @@ import type { Operation } from "../permissions/types";
 import { CapabilitiesPage } from "./CapabilitiesPage";
 import { EvaluationsPage } from "./EvaluationsPage";
 import { ServiceConnectionsPage } from "../resources/ServiceConnectionsPage";
+import { QqConnections } from "../resources/qq/QqConnections";
 import { ScenariosPage } from "../experiments/SceneSettingsLink";
 import { StorageCleanup } from "../resources/StorageCleanup";
 import type { SettingsTab } from "../framework/NavigationContext";
@@ -135,7 +136,12 @@ export function SettingsPage({
       {tab === "capabilities" && (
         <CapabilitiesPage focusCapabilityId={focusCapabilityId} />
       )}
-      {tab === "services" && <ServiceConnectionsPage />}
+      {tab === "services" && (
+        <>
+          <ServiceConnectionsPage />
+          <QqConnections agents={agents} />
+        </>
+      )}
       {tab === "evaluation" && <EvaluationsPage />}
       {tab === "scenarios" && <ScenariosPage />}
       {tab === "permissions" && (

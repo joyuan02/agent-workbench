@@ -32,12 +32,32 @@ from workbench.experiments.models import Episode, ExperimentRun
 from workbench.issues.models import GraphRevision, Issue, IssueDependency, IssueRevision
 from workbench.memory.models import MemoryRevision, MemorySource, TaskMemory
 from workbench.permissions.models import AgentCreation, AgentPolicy, AuditEntry, ToolOperation
+from workbench.project_workflows.models import (
+    NodeBinding,
+    NodeRun,
+    NodeSubmission,
+    ProjectWorkflow,
+    ProjectWorkflowRun,
+    WorkflowCommand,
+    WorkflowEvent,
+    WorkflowTemplate,
+    WorkflowTemplateVersion,
+)
 from workbench.projects.models import (
     AgentExperiment,
     ExperimentLink,
     ExperimentSubmission,
     Project,
     SceneTemplate,
+)
+from workbench.qq_integration.models import (
+    QQBot,
+    QQDestination,
+    QQGrant,
+    QQPairing,
+    QQPublication,
+    QQReceipt,
+    QQTarget,
 )
 from workbench.resources.models import (
     DiagnosticCase,
@@ -60,6 +80,22 @@ from workbench.runtime.stream_models import StreamDraft
 from workbench.simulation.sessions import ScenarioComparison, ScenarioSession
 
 __all__ = [
+    "QQBot",
+    "QQDestination",
+    "QQGrant",
+    "QQPairing",
+    "QQPublication",
+    "QQReceipt",
+    "QQTarget",
+    "ProjectWorkflow",
+    "ProjectWorkflowRun",
+    "NodeBinding",
+    "NodeRun",
+    "NodeSubmission",
+    "WorkflowCommand",
+    "WorkflowEvent",
+    "WorkflowTemplate",
+    "WorkflowTemplateVersion",
     "NotebookRevision",
     "SkillProfileRevision",
     "WorkComparison",

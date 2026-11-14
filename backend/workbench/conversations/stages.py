@@ -157,6 +157,9 @@ def change_stage(
         if previous.request_hash != digest:
             raise Conflict("同一请求标识不能用于不同的阶段操作")
         return item
+    from workbench.project_workflows.reservations import assert_free
+
+    assert_free(session, item.id)
     if item.kind != "workspace":
         raise DomainError("task_only", "私聊不使用任务阶段")
     if data.stage == "running":

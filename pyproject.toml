@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-workbench"
-version = "0.15.0"
+version = "0.17.0"
 description = "A composable multi-agent workbench with versioned capabilities and runtime adapters."
 requires-python = ">=3.12"
 dependencies = [
@@ -22,6 +22,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8,<10", "pytest-asyncio>=0.24,<2", "ruff>=0.9,<1"]
 postgres = ["psycopg[binary]>=3.2,<4"]
+qq = ["qqbot-agent-sdk==1.2.2"]
 
 [tool.setuptools.packages.find]
 where = ["backend"]

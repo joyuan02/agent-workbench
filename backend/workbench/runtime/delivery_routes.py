@@ -85,6 +85,10 @@ def cancel_forward(conversation_id: str, note_id: str, db: SessionDep):
 
 @router.post("/artifacts/{artifact_id}/review")
 def review_artifact(artifact_id: str, data: ArtifactReview, db: SessionDep):
+    return apply_artifact_review(db, artifact_id, data)
+
+
+def apply_artifact_review(db, artifact_id, data):
     from workbench.common import now
     from workbench.errors import Conflict, NotFound
     from workbench.issues.identity import assert_available

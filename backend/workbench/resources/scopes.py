@@ -87,6 +87,7 @@ def require_message(session, message, source_id, selected_cases):
 def check_sources(session, run):
     from workbench.runtime.models import Artifact, IssueRun
 
+    expected_project = run.manifest.get("inputs", {}).get("project_workflow_project_id")
     sources = set()
     for reference in run.manifest.get("inputs", {}).get("references", []):
         if reference.get("conversation_id"):
@@ -100,6 +101,8 @@ def check_sources(session, run):
         item = session.get(Conversation, identity)
         if not item or deleted_task(session, item):
             raise DomainError("source_deleted", "本次引用的来源任务已删除，结果不再发布", 403)
+        if expected_project and item.project_id != expected_project:
+            raise DomainError("input_scope_denied", "工作流引用的来源已移出项目", 403)
 
 
 def freeze_resources(session, item, data):

@@ -74,6 +74,9 @@ def add_member(session: Session, item: Conversation, data: MemberCreate) -> Conv
     from workbench.issues.identity import assert_available
 
     assert_available(session, item)
+    from workbench.project_workflows.reservations import assert_free
+
+    assert_free(session, item.id)
     members = get_members(session, item.id)
     if item.kind == "private" and members:
         raise Conflict("私聊只包含一个智能体")
@@ -110,6 +113,9 @@ def update_member(
     from workbench.issues.identity import assert_available
 
     assert_available(session, item)
+    from workbench.project_workflows.reservations import assert_free
+
+    assert_free(session, item.id)
     member = session.get(ConversationMember, member_id)
     if member is None or member.conversation_id != item.id:
         raise NotFound("成员")
@@ -183,6 +189,9 @@ def update_conversation(session: Session, item: Conversation, data: Conversation
     from workbench.issues.identity import assert_available
 
     assert_available(session, item)
+    from workbench.project_workflows.reservations import assert_free
+
+    assert_free(session, item.id)
     validate_task_fields(session, data)
     from workbench.projects.service import validate_membership
 
