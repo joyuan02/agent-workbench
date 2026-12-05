@@ -6,6 +6,7 @@
 }
 .delivery-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   margin-top: 12px;
   font-size: 11px;
@@ -23,26 +24,31 @@
 .delivery-version-picker {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 12px;
-  margin-bottom: 12px;
+  gap: 8px;
+  border-bottom: 1px solid var(--card-border);
+  padding-bottom: 14px;
+  margin-bottom: 14px;
 }
 .delivery-version-picker button {
-  padding: 5px 9px;
+  padding: 6px 10px;
   border: 1px solid var(--border);
-  border-radius: 5px;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
   font-size: 12px;
 }
 .delivery-version-picker button[aria-selected="true"] {
-  border-color: var(--accent);
-  color: var(--accent);
+  color: var(--text);
+  background: var(--surface-raised);
+}
+.delivery-version-picker button:hover:not(:disabled) {
+  background: var(--surface-hover);
 }
 .delivery-evidence,
 .delivery-inputs {
-  border-top: 1px solid var(--border);
-  padding-top: 12px;
-  margin-top: 20px;
+  border-top: 1px solid var(--card-border);
+  padding-top: 16px;
+  margin-top: var(--section-gap);
 }
 .delivery-evidence summary,
 .delivery-inputs summary,
@@ -118,13 +124,6 @@
   line-height: inherit;
   background: var(--accent-soft);
   overflow-wrap: anywhere;
-}
-.delivery-version-picker button {
-  background: transparent;
-  color: var(--muted);
-}
-.delivery-version-picker button[aria-selected="true"] {
-  background: var(--accent-soft);
 }
 .note-receipts summary {
   overflow-wrap: anywhere;

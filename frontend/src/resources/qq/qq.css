@@ -1,7 +1,7 @@
 .qq-connections {
-  border-top: 1px solid var(--line);
-  margin-top: 24px;
-  padding-top: 16px;
+  border-top: 1px solid var(--border-soft);
+  margin-top: var(--section-gap);
+  padding-top: var(--section-gap);
 }
 
 .qq-heading,
@@ -14,7 +14,7 @@
 
 .qq-heading {
   justify-content: space-between;
-  margin-top: 16px;
+  margin-block: var(--section-gap) 14px;
 }
 
 .qq-heading h3,
@@ -26,13 +26,13 @@
 .qq-target,
 .qq-aliases,
 .qq-publication-history {
-  margin: 12px 0;
+  margin: 14px 0;
 }
 
 .qq-form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
-  gap: 12px;
+  gap: 16px;
 }
 
 .qq-publication-text {

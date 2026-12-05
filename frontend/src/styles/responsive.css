@@ -278,8 +278,8 @@
     min-height: 235px;
   }
   .run-list-row {
-    padding: 17px 13px;
-    gap: 10px;
+    padding-block: max(17px, var(--card-padding));
+    gap: 12px;
     flex-wrap: wrap;
   }
   .run-list-row > div {
@@ -293,12 +293,6 @@
   }
   .run-list-row strong {
     font-size: 12px;
-  }
-  .run-node-grid {
-    gap: 10px;
-  }
-  .run-node-card {
-    padding: 13px;
   }
   .run-node-heading {
     flex-wrap: wrap;
@@ -318,7 +312,7 @@
     border-bottom: 1px solid var(--border);
   }
   .artifact-content {
-    padding: 16px;
+    padding: max(18px, var(--card-padding));
   }
   .artifact-toolbar > span {
     font-size: 12px;
@@ -331,9 +325,6 @@
   }
   .markdown h2 {
     font-size: 16px;
-  }
-  .event-list {
-    padding: 8px 13px;
   }
   .event-row {
     gap: 8px;
@@ -351,13 +342,11 @@
   }
   .comparison-grid {
     grid-template-columns: 1fr;
-    gap: 14px;
   }
   .comparison-card {
-    padding: 20px;
+    padding: max(20px, var(--card-padding));
   }
   .simulation-banner {
-    padding: 15px;
     align-items: flex-start;
   }
   .simulation-banner .quiet-tag {

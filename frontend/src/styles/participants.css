@@ -12,7 +12,7 @@
 .participant-sidebar {
   width: 260px;
   flex: 0 0 260px;
-  border-left: 1px solid var(--border-soft);
+  border-left: 1px solid var(--card-border);
   background: var(--surface);
   display: flex;
   flex-direction: column;
@@ -22,10 +22,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 24px 16px 16px;
+  padding: 24px 18px 16px;
 }
 .participant-heading h2 {
-  font-size: 13px;
+  font-size: 14px;
   margin: 0;
   font-weight: 550;
 }
@@ -33,15 +33,19 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 0 14px 20px;
+  padding: 2px 16px 20px;
 }
 .participant-card {
   display: grid;
   grid-template-columns: 6px minmax(0, 1fr) auto;
-  gap: 8px;
+  gap: 9px;
   align-items: center;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--border-soft);
+  padding: 13px 12px;
+  margin-bottom: 9px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
 }
 .activity-dot {
   height: 5px;
@@ -50,8 +54,8 @@
   background: var(--subtle);
 }
 .activity-dot.running {
-  background: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  background: var(--success);
+  box-shadow: 0 0 0 3px var(--success-soft);
 }
 .member-name {
   padding: 0;
@@ -65,7 +69,8 @@
   white-space: nowrap;
 }
 .member-name:hover {
-  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .member-current {
   display: flex;
@@ -153,8 +158,8 @@
   text-decoration: underline;
 }
 .execution-step-detail {
-  margin: 0 18px 12px;
-  padding: 12px 0 0;
+  margin: 0 2px 14px;
+  padding: 14px 0 0;
   border-top: 1px solid var(--border-soft);
   font-size: 12px;
 }
@@ -174,9 +179,12 @@
   margin-top: 8px;
 }
 .attempt-record {
-  border-left: 1px solid var(--border);
-  padding: 8px 12px;
-  margin-top: 10px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+  padding: 11px 14px;
+  margin-top: 12px;
 }
 .attempt-record strong {
   font-size: 11px;

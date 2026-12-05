@@ -1,15 +1,16 @@
 .channel-intro {
   display: flex;
-  gap: 14px;
-  padding: 20px 24px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  margin-bottom: 24px;
+  gap: 16px;
+  padding: var(--card-padding);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+  margin-bottom: var(--section-gap);
   background: var(--surface);
   align-items: flex-start;
 }
 .channel-intro > svg {
-  color: var(--accent);
+  color: var(--muted);
   flex-shrink: 0;
   margin-top: 2px;
 }
@@ -17,7 +18,7 @@
   font-size: 14px;
 }
 .channel-intro p {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   color: var(--muted);
   line-height: 1.7;
   font-size: 13px;
@@ -25,20 +26,21 @@
 .channel-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  gap: 20px;
+  gap: var(--section-gap);
 }
 .channel-card {
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   background: var(--surface);
   min-width: 0;
-  border-radius: 8px;
-  padding: 24px;
+  border-radius: var(--card-radius);
+  padding: var(--card-padding);
+  box-shadow: var(--card-shadow);
 }
 .channel-card-heading {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: var(--section-gap);
 }
 .channel-card-heading .quiet-tag {
   margin-left: auto;
@@ -49,8 +51,8 @@
   display: grid;
   place-items: center;
   background: var(--surface-raised);
-  border-radius: 8px;
-  color: var(--accent);
+  border-radius: 10px;
+  color: var(--muted);
 }
 .channel-logo.openai {
   background: var(--surface-raised);
@@ -61,12 +63,13 @@
   color: var(--muted);
 }
 .channel-card h3 {
-  margin: 0 0 7px;
+  margin: 0 0 8px;
   font-size: 18px;
+  overflow-wrap: anywhere;
 }
 .channel-card > .muted {
-  font-size: 12px;
-  margin: 0 0 20px;
+  font-size: 13px;
+  margin: 0 0 var(--section-gap);
 }
 .channel-enabled {
   padding: 4px 8px;
@@ -100,8 +103,9 @@
   overflow-wrap: anywhere;
 }
 .channel-endpoint {
-  border-radius: 6px;
-  padding: 10px;
+  border-radius: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-soft);
   overflow-wrap: anywhere;
   margin: 18px 0;
   font:
@@ -134,10 +138,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  border-top: 1px solid var(--border);
+  gap: 12px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--border-soft);
   padding-top: 18px;
-  margin-top: 15px;
+  margin-top: var(--section-gap);
 }
 .channel-switches {
   display: flex;

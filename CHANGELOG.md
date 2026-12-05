@@ -6,6 +6,10 @@
 
 This file records version changes in the GitHub repository. Feature documentation covers setup and usage.
 
+## v0.18.1 · 2026-12-04
+
+- **界面 / Interface.** 使用 Tailwind CSS 统一主题间距、卡片、排版和按钮反馈。浅色与深色主题采用中性色，关键操作使用低饱和紫灰色。Unified spacing, cards, typography, and interaction feedback with Tailwind CSS. Both themes use neutral surfaces and one muted accent for primary actions.
+
 ## v0.18.0 · 2026-12-04
 
 - **Windows 桌面版 / Windows desktop app.** 安装包内置本地执行环境。支持首次启动新建工作区或复制旧版资料，以及在关闭窗口时选择保留后台执行。The installer includes the local runtime, with first-launch workspace import and an option to keep work running in the system tray. [桌面版指南](docs/desktop.md)

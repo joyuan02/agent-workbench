@@ -1,12 +1,14 @@
 .simulation-banner {
   display: flex;
   align-items: center;
-  gap: 15px;
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  padding: 19px 22px;
-  margin-bottom: 25px;
+  flex-wrap: wrap;
+  gap: 16px;
+  background: var(--surface);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+  padding: var(--card-padding);
+  margin-bottom: var(--section-gap);
 }
 .simulation-icon {
   display: grid;
@@ -19,16 +21,16 @@
   flex-shrink: 0;
 }
 .simulation-banner > div {
-  flex: 1;
+  flex: 1 1 160px;
 }
 .simulation-banner strong {
-  font-size: 12px;
-  color: var(--muted);
+  font-size: 14px;
+  color: var(--text);
 }
 .simulation-banner p {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
-  margin: 5px 0 0;
+  margin: 6px 0 0;
 }
 .simulation-banner .quiet-tag {
   background: var(--surface-raised);
@@ -54,30 +56,29 @@
 .comparison-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-  margin: 24px 0 30px;
+  gap: var(--section-gap);
+  margin: var(--section-gap) 0 30px;
 }
 .comparison-card {
-  padding: 24px;
+  padding: var(--card-padding);
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 11px;
-}
-.comparison-card:nth-child(2) {
-  border-color: var(--border);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
 }
 .comparison-card h3 {
-  font-size: 17px;
-  margin-bottom: 20px;
+  font-size: 16px;
+  margin-bottom: 16px;
 }
 .comparison-card .eyebrow {
   font-size: 12px;
 }
 .rate-number {
-  font-size: 45px;
-  color: var(--muted);
-  font-weight: 550;
-  letter-spacing: -2px;
+  font-size: clamp(30px, 5vw, 42px);
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.035em;
   margin-bottom: 15px;
 }
 .rate-number > span {
@@ -93,12 +94,12 @@
 }
 .rate-bar > span {
   display: block;
-  background: var(--surface-hover);
+  background: var(--subtle);
   height: 100%;
   border-radius: 9px;
 }
 .comparison-card:nth-child(2) .rate-bar > span {
-  background: var(--accent-soft);
+  background: var(--muted);
 }
 .comparison-card > p {
   font-size: 12px;
@@ -143,9 +144,10 @@
 }
 .table-wrap {
   overflow: auto;
-  border: 1px solid var(--border);
-  border-radius: 9px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
   background: var(--surface);
+  box-shadow: var(--card-shadow);
 }
 table {
   width: 100%;
@@ -189,7 +191,12 @@ table {
   gap: 5px;
   align-items: center;
   font-size: 12px;
-  padding: 4px;
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+.text-button:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--text);
 }
 .trajectory {
   margin: 20px 0;
@@ -217,9 +224,10 @@ table {
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 13px;
+  padding: 16px;
   background: var(--surface-raised);
-  border-radius: 7px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
   color: var(--muted);
   font-size: 12px;
 }

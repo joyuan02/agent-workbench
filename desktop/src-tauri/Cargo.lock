@@ -1992,7 +1992,7 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "mac-workbench"
-version = "0.18.0"
+version = "0.18.1"
 dependencies = [
  "open",
  "reqwest 0.12.28",

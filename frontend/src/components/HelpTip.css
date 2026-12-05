@@ -35,12 +35,12 @@
   max-height: min(320px, calc(100vh - 24px));
   overflow: auto;
   box-sizing: border-box;
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
   background: var(--surface);
   color: var(--text);
-  box-shadow: 0 6px 24px #0003;
+  box-shadow: var(--card-shadow);
   font-size: 13px;
   line-height: 1.7;
   overflow-wrap: anywhere;
@@ -55,10 +55,10 @@
   white-space: nowrap;
 }
 .research-readiness {
-  margin: 10px 0;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  margin: 12px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--control-radius);
 }
 .research-readiness p {
   margin: 4px 0;

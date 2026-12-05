@@ -1,11 +1,11 @@
 .agent-mention-list {
   z-index: 1600;
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
   overflow: auto;
-  padding: 5px;
+  padding: 7px;
   box-shadow: var(--shadow);
-  background: var(--surface-raised);
+  background: var(--surface);
 }
 .agent-mention-list button {
   display: flex;
@@ -21,7 +21,7 @@
   color: inherit;
 }
 .agent-mention-list button.selected {
-  background: var(--accent-soft);
+  background: var(--surface-hover);
 }
 .agent-mention-list button[aria-disabled="true"] {
   opacity: 0.55;
@@ -36,13 +36,13 @@
   font-size: 12px;
 }
 .task-controls-shell {
-  padding: 10px 30px;
+  padding: 12px 30px;
   border-bottom: 1px solid var(--border-soft);
 }
 .task-controls {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px 14px;
   flex-wrap: wrap;
 }
 .task-controls label {
@@ -70,7 +70,7 @@
 }
 .board-entry {
   text-align: left;
-  border-radius: 7px;
+  border-radius: 8px;
   background: transparent;
   margin: 0 0 4px;
   padding: 10px;
@@ -79,8 +79,10 @@
   font-size: 13px;
 }
 .board-entry.selected {
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--surface-raised);
+  color: var(--text);
+  border-color: var(--card-border);
+  font-weight: 600;
 }
 .task-board-pane {
   flex: 1;
@@ -121,7 +123,7 @@
     background 0.15s,
     border-color 0.15s;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: var(--card-radius);
   background: transparent;
   padding: 0 2px 8px;
   display: flex;
@@ -130,8 +132,8 @@
   overflow: hidden;
 }
 .task-column.drag-over {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--subtle);
+  background: var(--surface-hover);
 }
 .task-column h2 {
   display: flex;
@@ -163,11 +165,11 @@
 .task-card {
   cursor: grab;
   min-width: 0;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  padding: 14px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  padding: clamp(13px, 1.45vw, 18px);
   background: var(--surface);
-  box-shadow: none;
+  box-shadow: var(--card-shadow);
   transition:
     border-color 140ms var(--ease),
     background 140ms var(--ease);

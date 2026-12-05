@@ -1,11 +1,12 @@
 .work-panel,
 .work-form {
   display: grid;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
 }
 .work-panel {
-  padding: 16px 4px;
+  gap: var(--section-gap);
+  padding: 18px 4px;
 }
 .work-tabs {
   display: flex;
@@ -21,24 +22,28 @@
   cursor: pointer;
 }
 .work-tabs button[aria-pressed="true"] {
-  color: var(--accent);
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  color: var(--text);
+  border-color: var(--border);
+  background: var(--surface-raised);
+}
+.work-tabs button:hover:not(:disabled) {
+  background: var(--surface-hover);
 }
 .work-entry,
 .work-contract,
 .work-profile {
-  border: 1px solid var(--border);
-  padding: 12px;
-  border-radius: 9px;
+  border: 1px solid var(--card-border);
+  padding: var(--card-padding);
+  border-radius: var(--card-radius);
   background: var(--surface);
+  box-shadow: var(--card-shadow);
   margin-block: 8px;
   min-width: 0;
 }
 .work-entry[open] > summary,
 .work-contract[open] > summary,
 .work-profile[open] > summary {
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 .work-entry summary,
 .work-contract summary,
@@ -71,7 +76,7 @@
 .work-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 14px;
 }
 .work-checkpoint {
   display: flex;
@@ -81,7 +86,8 @@
   align-items: center;
 }
 .work-checkpoint > input {
-  flex: 1 1 280px;
+  flex: 1 1 220px;
+  min-width: 0;
 }
 .work-checkpoint label {
   display: flex;
@@ -96,20 +102,23 @@
   color: var(--warning);
 }
 .work-calculation {
-  padding: 12px;
+  padding: 16px;
   background: var(--surface-raised);
-  border-radius: 7px;
-  margin-top: 12px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  margin-top: 16px;
 }
 .work-comparison-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: var(--section-gap);
 }
 .work-comparison-grid section {
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 14px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+  padding: var(--card-padding);
   min-width: 0;
   max-height: 65vh;
   overflow: auto;

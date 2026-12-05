@@ -1,3 +1,119 @@
+.skill-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: var(--section-gap);
+}
+.skill-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+  transition: border-color 160ms var(--ease);
+}
+.skill-card:focus-within,
+.skill-card:hover {
+  border-color: var(--border);
+}
+.skill-card-open {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  min-height: 228px;
+  min-width: 0;
+  padding: var(--card-padding);
+  border: 0;
+  border-radius: var(--card-radius) var(--card-radius) 0 0;
+  background: transparent;
+  text-align: left;
+}
+.skill-card-open:focus-visible {
+  outline-offset: -3px;
+}
+.skill-card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding-inline-end: 28px;
+  margin-block-end: 18px;
+}
+.skill-card-heading .agent-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+}
+.skill-card h3 {
+  margin: 0 0 9px;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.skill-card-open > p {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.skill-card-open > .quiet-tag {
+  margin-block-end: 8px;
+}
+.skill-card footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-soft);
+  color: var(--muted);
+  font-size: 12px;
+}
+.skill-card footer > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.skill-card > .catalog-more {
+  position: absolute;
+  inset-inline-end: 10px;
+  top: 10px;
+}
+.skill-binding-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 12px var(--card-padding);
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--border-soft);
+  border-radius: 0 0 var(--card-radius) var(--card-radius);
+  font-size: 13px;
+}
+.skill-binding-button:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+.skill-binding-button:focus-visible {
+  outline-offset: -3px;
+}
 .skill-heading-actions {
   display: flex;
   flex-wrap: wrap;
@@ -21,10 +137,15 @@
   padding: 11px 16px;
   cursor: pointer;
 }
+.skill-import-modes button:hover:not(:disabled),
+.skill-detail-tabs button:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--surface-hover);
+}
 .skill-import-modes button.active,
 .skill-detail-tabs button.active {
-  border-bottom-color: var(--accent);
-  color: inherit;
+  border-bottom-color: var(--subtle);
+  color: var(--text);
 }
 .skill-import-selection,
 .skill-import-limits,
@@ -100,7 +221,7 @@
 }
 .skill-detail-body {
   display: flex;
-  gap: 22px;
+  gap: var(--section-gap);
   align-items: flex-start;
 }
 .skill-file-list {
@@ -108,6 +229,11 @@
   min-width: 0;
   max-height: 470px;
   overflow: auto;
+  padding: 8px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
 }
 .skill-file-list > div {
   display: flex;
@@ -125,7 +251,7 @@
   background: transparent;
   border: 0;
   text-align: left;
-  padding: 9px 4px;
+  padding: 10px 8px;
   cursor: pointer;
   color: inherit;
   font-size: 12px;
@@ -141,6 +267,11 @@
   min-width: 0;
   max-height: 520px;
   overflow: auto;
+  padding: var(--card-padding);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
 }
 .skill-file-content pre {
   font-size: 12px;

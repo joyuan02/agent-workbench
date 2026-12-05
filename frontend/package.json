@@ -1,7 +1,7 @@
 {
   "name": "agent-workbench-ui",
   "private": true,
-  "version": "0.18.0",
+  "version": "0.18.1",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
@@ -27,9 +27,11 @@
   },
   "devDependencies": {
     "@playwright/test": "1.64.1",
+    "@tailwindcss/vite": "4.3.5",
     "@types/node": "26.6.5",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
-    "prettier": "3.9.10"
+    "prettier": "3.9.10",
+    "tailwindcss": "4.3.5"
   }
 }

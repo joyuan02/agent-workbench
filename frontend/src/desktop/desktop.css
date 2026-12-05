@@ -1,7 +1,20 @@
 .desktop-folders,
 .desktop-folder-results {
   display: grid;
-  gap: 12px;
+  gap: 16px;
+  min-width: 0;
+}
+
+section.desktop-folders {
+  padding: var(--card-padding);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+
+section.desktop-folders > h2 {
+  margin-bottom: 0;
 }
 
 .desktop-folders p {
@@ -13,7 +26,7 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px 12px;
+  gap: 10px 14px;
 }
 
 .desktop-folder-toolbar label {
@@ -33,10 +46,14 @@
   flex: 1;
 }
 
+.desktop-folder-toolbar .desktop-folder-select {
+  flex-wrap: wrap;
+}
+
 .desktop-folder-results,
 .desktop-revoke {
-  border-top: 1px solid var(--border);
-  padding-top: 12px;
+  border-top: 1px solid var(--card-border);
+  padding-top: 16px;
 }
 
 .desktop-revoke .desktop-folder-toolbar {
@@ -49,11 +66,14 @@
   margin: 0;
   max-height: min(34vh, 280px);
   overflow-y: auto;
-  border-block: 1px solid var(--border);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
 }
 
 .desktop-folder-list li + li {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--card-border);
 }
 
 .desktop-folder-list label {
@@ -61,8 +81,18 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
-  padding: 9px 4px;
+  padding: 11px 14px;
   cursor: pointer;
+}
+
+.desktop-folder-list label:has(:focus-visible) {
+  background: var(--surface-hover);
+}
+
+@media (hover: hover) {
+  .desktop-folder-list label:hover:has(input:enabled) {
+    background: var(--surface-hover);
+  }
 }
 
 .desktop-folder-list small,

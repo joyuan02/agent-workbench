@@ -5,16 +5,19 @@
 }
 .capability-catalog {
   display: grid;
-  gap: 12px;
+  gap: var(--section-gap);
 }
 .capability-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 18px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  padding: var(--card-padding);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+  min-width: 0;
 }
 .capability-row strong {
   margin-right: 12px;
@@ -24,10 +27,12 @@
   color: var(--muted);
 }
 .task-step-editor {
-  margin: 14px 0;
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  margin: 18px 0;
+  padding: var(--card-padding);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
 }
 .step-dependency,
 .skill-override {
@@ -51,14 +56,18 @@
   margin-bottom: 12px;
 }
 .navigation-cards {
-  margin: 10px 0;
+  margin: 14px 0;
 }
-.navigation-card {
+.navigation-cards .navigation-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 16px;
   max-width: 100%;
+  padding: 14px 16px;
+  border-color: var(--card-border);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
   text-align: left;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -78,5 +87,13 @@
 .navigation-card small {
   color: var(--muted);
   font-weight: normal;
-  margin-top: 4px;
+  margin-top: 6px;
+}
+
+@media (max-width: 600px) {
+  .capability-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
 }

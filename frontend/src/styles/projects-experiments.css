@@ -163,9 +163,11 @@
 }
 .project-overview-background {
   margin: 10px 28px 0;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  padding: 12px 16px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  padding: var(--card-padding);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
 }
 .project-overview-background summary {
   cursor: pointer;
@@ -216,9 +218,11 @@
 }
 .project-background {
   margin: 0 24px 10px;
-  padding: 10px 12px;
-  border: 1px solid var(--border-soft);
-  border-radius: 8px;
+  padding: 10px 16px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--surface-raised);
+  box-shadow: var(--card-shadow);
   font-size: 12px;
 }
 .project-background summary {
@@ -231,6 +235,7 @@
 .project-background[open] {
   max-height: 35dvh;
   overflow: auto;
+  padding-block: 14px;
 }
 .participant-sidebar {
   width: 320px;
@@ -337,18 +342,19 @@
 }
 .experiment-template-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 16px;
-  margin: 22px 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: var(--section-gap);
+  margin: var(--section-gap) 0;
 }
 .template-card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 24px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  gap: 16px;
+  padding: var(--card-padding);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
   background: var(--surface);
+  box-shadow: var(--card-shadow);
 }
 .template-card h3,
 .template-card p {
@@ -380,7 +386,7 @@
   margin: 0 0 22px;
   padding: 4px;
   background: var(--surface-raised);
-  border-radius: 8px;
+  border-radius: var(--card-radius);
 }
 .wizard-steps button {
   flex: 1;
@@ -390,8 +396,12 @@
   border-radius: 6px;
 }
 .wizard-steps button.active {
-  color: var(--accent);
-  background: var(--accent-soft);
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+.wizard-steps button:hover:not(:disabled):not(.active) {
+  background: var(--surface-hover);
 }
 .experiment-wizard .field {
   margin-top: 16px;
@@ -424,12 +434,14 @@
 .rule-actions {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
 }
 .rule-actions > details {
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 12px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  padding: var(--card-padding);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
 }
 .rule-actions summary {
   cursor: pointer;
@@ -449,13 +461,15 @@
 .strategy-editor {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 .strategy-form-card {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 14px;
-  margin: 10px 0;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  padding: var(--card-padding);
+  margin: 6px 0;
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
   min-width: 0;
 }
 .strategy-form-heading {
@@ -479,16 +493,18 @@
 }
 .strategy-form-card li > div {
   display: inline-flex;
-  gap: 12px;
+  gap: 8px;
+  width: min(100%, 220px);
 }
 .strategy-form-card select {
   width: 100%;
 }
 .position-editor {
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 12px;
-  margin: 12px 0;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  padding: var(--card-padding);
+  margin: 16px 0;
+  background: var(--surface-raised);
 }
 .position-editor .check-row {
   display: inline-flex;
@@ -496,17 +512,19 @@
 }
 .experiment-review dl {
   display: grid;
-  grid-template-columns: 110px 1fr;
-  gap: 12px;
-  padding: 16px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 14px;
+  padding: var(--card-padding);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--surface-raised);
 }
 .experiment-review dt {
   color: var(--muted);
 }
 .experiment-review dd {
   margin: 0;
+  overflow-wrap: anywhere;
 }
 .experiment-center .table-wrap {
   margin: 16px 0;
@@ -540,10 +558,12 @@
   font-size: 12px;
 }
 .experiment-task-link {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 18px;
-  margin: 24px 0;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+  padding: var(--card-padding);
+  margin: var(--section-gap) 0;
 }
 .experiment-task-link .button-group {
   flex-wrap: wrap;
@@ -553,7 +573,7 @@
   min-width: 170px;
 }
 .trace-state-step {
-  border-left: 3px solid var(--accent-soft);
+  border-left: 2px solid var(--border);
   padding: 8px 16px;
   margin: 14px 0;
 }
@@ -636,7 +656,7 @@
     min-width: 500px;
   }
   .experiment-review dl {
-    grid-template-columns: 88px 1fr;
+    grid-template-columns: 88px minmax(0, 1fr);
   }
   .case-editor-heading {
     align-items: flex-end;

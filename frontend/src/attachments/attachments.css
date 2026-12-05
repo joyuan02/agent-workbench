@@ -1,14 +1,16 @@
 .attachment-panel {
   display: grid;
-  gap: 8px;
-  margin: 8px 0;
+  gap: 10px;
+  margin: 10px 0;
   min-width: 0;
 }
 .reading-record {
-  border: 1px solid var(--border-soft);
-  border-radius: 8px;
-  padding: 14px;
-  margin: 12px 0;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+  padding: var(--card-padding);
+  margin: 16px 0;
   overflow-wrap: anywhere;
 }
 .reading-record > small {
@@ -20,7 +22,7 @@
   font-weight: 600;
 }
 .reading-ranges {
-  margin: 10px 0;
+  margin: 14px 0;
 }
 .reading-ranges ul {
   padding-left: 20px;
@@ -34,8 +36,8 @@
 }
 .attachment-citation-link {
   display: inline;
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--surface-raised);
+  color: var(--text);
   padding: 1px 5px;
   border: 0;
   border-radius: 4px;
@@ -44,6 +46,9 @@
   max-width: 100%;
   font: inherit;
 }
+.attachment-citation-link:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
 .citation-unverified {
   color: var(--muted);
 }
@@ -51,14 +56,15 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   line-height: 1.9;
-  padding: 14px;
+  padding: var(--card-padding);
   max-height: 55dvh;
   overflow: auto;
   background: var(--surface-raised);
-  border-radius: 8px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
 }
 .citation-excerpt mark {
-  background: var(--accent-soft);
+  background: var(--surface-hover);
   color: var(--text);
   padding: 2px 0;
 }
@@ -87,11 +93,12 @@
 .attachment-card {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
   background: var(--surface);
+  box-shadow: var(--card-shadow);
   min-width: 0;
 }
 .attachment-card > svg {
@@ -101,7 +108,7 @@
 }
 .attachment-card-body {
   display: grid;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
   flex: 1;
 }
@@ -121,7 +128,7 @@
 .attachment-card-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 5px;
   max-width: 190px;
 }
 .attachment-card-actions .button {
@@ -159,8 +166,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 7px 0;
-  border-bottom: 1px solid var(--border-soft);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--card-border);
 }
 .attachment-library-item label {
   display: flex;
@@ -177,33 +184,38 @@
 }
 .attachment-preview-summary {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 10px 12px;
   align-items: center;
   justify-content: space-between;
 }
 .attachment-range-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 12px;
-  margin: 12px 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 14px;
+  margin: 16px 0;
 }
 .attachment-range-grid label {
   display: grid;
-  gap: 5px;
+  gap: 7px;
 }
 .attachment-directory {
   display: grid;
   max-height: 320px;
   overflow-y: auto;
-  border: 1px solid var(--border);
-  border-radius: 6px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
 }
 .attachment-directory-entry {
   display: flex;
   align-items: flex-start;
   gap: 9px;
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--border-soft);
+  padding: 11px 14px;
+}
+.attachment-directory-entry + .attachment-directory-entry {
+  border-top: 1px solid var(--card-border);
 }
 .attachment-directory-entry span {
   display: grid;
@@ -215,8 +227,8 @@
 }
 .attachment-content {
   display: grid;
-  gap: 14px;
-  margin-top: 14px;
+  gap: var(--section-gap);
+  margin-top: 18px;
 }
 .attachment-content section strong {
   color: var(--muted);
@@ -225,7 +237,9 @@
 .attachment-content pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  padding: 10px;
+  padding: 16px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
   background: var(--surface-raised);
   max-height: 500px;
   overflow-y: auto;
@@ -238,8 +252,8 @@
   max-width: 100%;
   max-height: 520px;
   object-fit: contain;
-  border: 1px solid var(--border);
-  border-radius: 6px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
 }
 .attachment-assets {
   display: flex;
@@ -249,8 +263,8 @@
 }
 .message-attachments {
   display: grid;
-  gap: 8px;
-  margin: 10px 0;
+  gap: 12px;
+  margin: 14px 0;
 }
 .composer-shell.attachment-dragging {
   outline: 2px dashed var(--accent);
@@ -311,7 +325,7 @@
   }
   .attachment-card-actions {
     max-width: none;
-    margin-left: 26px;
+    margin-left: 29px;
   }
   .attachment-preview-summary {
     align-items: flex-start;

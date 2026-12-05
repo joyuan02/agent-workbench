@@ -41,6 +41,58 @@ test("mobile auxiliary navigation is accessible without viewport overflow", asyn
   ).toBeTruthy();
 });
 
+test("task cards and primary actions use the shared theme in both appearances", async ({
+  page,
+  request,
+}, testInfo) => {
+  const projectResponse = await request.post("/api/projects", {
+    data: { title: "界面样式验收" },
+  });
+  expect(projectResponse.ok()).toBeTruthy();
+  const project = await projectResponse.json();
+  const taskResponse = await request.post("/api/conversations", {
+    data: { title: "准备项目资料", kind: "workspace", project_id: project.id },
+  });
+  expect(taskResponse.ok()).toBeTruthy();
+  const task = await taskResponse.json();
+
+  await page.goto("/");
+  await page.locator(`[data-project-id="${project.id}"]`).click();
+  const board = page.getByRole("region", { name: "任务看板", exact: true });
+  const card = board.locator(`[data-task-id="${task.id}"]`);
+  const action = page.getByRole("button", { name: "新建任务", exact: true });
+  await expect(card).toBeVisible();
+  const darkBg = await card.evaluate(
+    (node) => getComputedStyle(node).backgroundColor,
+  );
+
+  await page.getByRole("button", { name: "切换浅色主题", exact: true }).click();
+  await expect(card).not.toHaveCSS("background-color", darkBg);
+  const styles = await card.evaluate((node) => {
+    const css = getComputedStyle(node);
+    return {
+      padding: parseFloat(css.paddingInlineStart),
+      radius: parseFloat(css.borderTopLeftRadius),
+      shadow: css.boxShadow,
+      border: css.borderTopWidth,
+    };
+  });
+  expect(styles.padding).toBeGreaterThanOrEqual(16);
+  expect(styles.radius).toBeGreaterThanOrEqual(12);
+  expect(styles.shadow).not.toBe("none");
+  expect(styles.border).toBe("1px");
+
+  const idleColor = await action.evaluate(
+    (node) => getComputedStyle(node).backgroundColor,
+  );
+  await action.hover();
+  await expect(action).not.toHaveCSS("background-color", idleColor);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(action).toHaveCSS("transition-duration", "0s");
+  await page.mouse.move(0, 0);
+  await page.screenshot({ path: testInfo.outputPath("task-board-light.png") });
+});
+
 test("short workspace keeps messages readable and its drawer dismissible", async ({
   page,
   request,
