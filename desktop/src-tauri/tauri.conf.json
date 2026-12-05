@@ -1,0 +1,22 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "MAC Workbench",
+  "version": "0.18.0",
+  "identifier": "com.macworkbench.desktop",
+  "build": { "frontendDist": "../bootstrap" },
+  "app": {
+    "windows": [],
+    "withGlobalTauri": true,
+    "security": { "capabilities": ["local-runtime"] }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "resources": { "runtime/": "runtime/" },
+    "icon": ["icons/icon.ico"],
+    "windows": {
+      "webviewInstallMode": { "type": "offlineInstaller" },
+      "nsis": { "installMode": "currentUser", "languages": ["SimpChinese", "English"] }
+    }
+  }
+}

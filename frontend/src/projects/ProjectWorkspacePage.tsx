@@ -8,8 +8,11 @@ import {
 import {
   ChevronDown,
   ChevronRight,
+  ArrowLeft,
+  Columns3,
   FlaskConical,
   FolderPlus,
+  List,
   PanelLeft,
   Plus,
   Search,
@@ -17,6 +20,7 @@ import {
   X,
   Layers,
   Folder,
+  Workflow,
 } from "lucide-react";
 import { useQuery } from "../hooks";
 import { ErrorNote, Markdown } from "../components/ui";
@@ -356,6 +360,7 @@ export function ProjectWorkspacePage({
           key={p.id}
           data-project-id={p.id}
           aria-current={projectId === p.id ? "page" : undefined}
+          title={p.title}
           className={projectId === p.id ? "active" : ""}
           onClick={() => chooseProject(p.id)}
         >
@@ -401,23 +406,31 @@ export function ProjectWorkspacePage({
           <p className="quiet-empty">正在读取任务…</p>
         )}
       </div>
-      <div className="project-pagination">
-        <button
-          disabled={offset === 0}
-          onClick={() => setOffset((o) => Math.max(0, o - 60))}
-        >
-          上一页
-        </button>
-        <small>
-          {tasks.data?.total ?? 0} 项 · 本页 {rows.length}
-        </small>
-        <button
-          disabled={offset + 60 >= (tasks.data?.total ?? 0)}
-          onClick={() => setOffset((o) => o + 60)}
-        >
-          下一页
-        </button>
-      </div>
+      {tasks.data && (
+        <div className="project-pagination">
+          {(tasks.data.total > 60 || offset > 0) && (
+            <button
+              disabled={offset === 0}
+              onClick={() => setOffset((o) => Math.max(0, o - 60))}
+            >
+              上一页
+            </button>
+          )}
+          <small>
+            {tasks.data.total > 60 && rows.length > 0
+              ? `${offset + 1}–${offset + rows.length} / ${tasks.data.total} 项`
+              : `${tasks.data.total} 项任务`}
+          </small>
+          {(tasks.data.total > 60 || offset > 0) && (
+            <button
+              disabled={offset + 60 >= tasks.data.total}
+              onClick={() => setOffset((o) => o + 60)}
+            >
+              下一页
+            </button>
+          )}
+        </div>
+      )}
     </>
   );
   const searchField = (
@@ -463,7 +476,7 @@ export function ProjectWorkspacePage({
         aria-label="项目与任务列表"
       >
         <div className="list-heading">
-          <h2>工作区</h2>
+          <h2>{view === "task" ? "任务" : "项目"}</h2>
           <button
             className="icon-button"
             aria-label="新建项目"
@@ -496,6 +509,7 @@ export function ProjectWorkspacePage({
                 closeList();
               }}
             >
+              <ArrowLeft size={14} />
               返回任务看板
             </button>
             {taskRows}
@@ -530,9 +544,7 @@ export function ProjectWorkspacePage({
                 <PanelLeft size={18} />
               </button>
               <div className="project-heading-title">
-                <small>
-                  工作区 / {allSearch && query ? "跨项目搜索" : "项目"}
-                </small>
+                {allSearch && query && <small>跨项目搜索</small>}
                 <h1>
                   {chosen?.title ??
                     (projectId === "unassigned" ? "未归类任务" : "全部项目")}
@@ -572,14 +584,14 @@ export function ProjectWorkspacePage({
               <nav className="project-view-tabs" aria-label="项目视图">
                 {(
                   [
-                    ["board", "看板"],
-                    ["list", "列表"],
-                    ["experiments", "场景实验"],
-                    ["workflows", "工作流"],
+                    ["board", "看板", Columns3],
+                    ["list", "列表", List],
+                    ["experiments", "场景实验", FlaskConical],
+                    ["workflows", "工作流", Workflow],
                   ] as const
                 )
                   .filter(([id]) => id !== "workflows" || chosen)
-                  .map(([id, label]) => (
+                  .map(([id, label, Icon]) => (
                     <button
                       key={id}
                       className={view === id ? "active" : ""}
@@ -589,7 +601,7 @@ export function ProjectWorkspacePage({
                         closeList();
                       }}
                     >
-                      {id === "experiments" && <FlaskConical size={14} />}
+                      <Icon size={15} aria-hidden="true" />
                       {label}
                     </button>
                   ))}

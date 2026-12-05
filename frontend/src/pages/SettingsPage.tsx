@@ -15,6 +15,34 @@ import { QqConnections } from "../resources/qq/QqConnections";
 import { ScenariosPage } from "../experiments/SceneSettingsLink";
 import { StorageCleanup } from "../resources/StorageCleanup";
 import type { SettingsTab } from "../framework/NavigationContext";
+import type { Project } from "../projects/types";
+import { isDesktop } from "../desktop/bridge";
+import { ProjectFolders } from "../desktop/ProjectFilesDialog";
+
+function DesktopFilesSettings() {
+  const projects = useQuery<Project[]>("/projects");
+  const [projectId, setProjectId] = useState("");
+  return (
+    <section className="desktop-folders">
+      <h2>本地文件夹授权</h2>
+      <ErrorNote message={projects.error} />
+      <Field label="项目">
+        <select
+          value={projectId}
+          onChange={(e) => setProjectId(e.target.value)}
+        >
+          <option value="">选择项目</option>
+          {projects.data?.map((project) => (
+            <option value={project.id} key={project.id}>
+              {project.title}
+            </option>
+          ))}
+        </select>
+      </Field>
+      {projectId && <ProjectFolders key={projectId} projectId={projectId} />}
+    </section>
+  );
+}
 
 function General({
   health,
@@ -25,38 +53,44 @@ function General({
 }) {
   const [token, setToken] = useState(getAccessToken());
   const [saved, setSaved] = useState(false);
+  const desktop = isDesktop();
   return (
     <div className="access-general">
       <p className="muted">
-        v{health?.version ?? "0.5.0"} · {health?.active_workers ?? 0} 个执行进程
+        {desktop && "Windows 桌面版 · "}v{health?.version ?? "—"} ·{" "}
+        {health?.active_workers ?? 0} 个执行进程
       </p>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          setAccessToken(token);
-          onChanged();
-          setSaved(true);
-        }}
-      >
-        <Field
-          label="访问令牌"
-          help="仅在后端启用访问令牌时填写；保存于当前浏览器会话。"
+      {desktop ? (
+        <DesktopFilesSettings />
+      ) : (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            setAccessToken(token);
+            onChanged();
+            setSaved(true);
+          }}
         >
-          <input
-            type="password"
-            autoComplete="off"
-            value={token}
-            onChange={(e) => {
-              setToken(e.target.value);
-              setSaved(false);
-            }}
-          />
-        </Field>
-        <div className="access-save">
-          <span role="status">{saved ? "已保存" : ""}</span>
-          <button className="button primary">保存</button>
-        </div>
-      </form>
+          <Field
+            label="访问令牌"
+            help="仅在后端启用访问令牌时填写；保存于当前浏览器会话。"
+          >
+            <input
+              type="password"
+              autoComplete="off"
+              value={token}
+              onChange={(e) => {
+                setToken(e.target.value);
+                setSaved(false);
+              }}
+            />
+          </Field>
+          <div className="access-save">
+            <span role="status">{saved ? "已保存" : ""}</span>
+            <button className="button primary">保存</button>
+          </div>
+        </form>
+      )}
       <StorageCleanup />
     </div>
   );

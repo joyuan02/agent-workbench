@@ -1,8 +1,10 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { post, request } from "../../api";
 import type { AttachmentSummary } from "../../attachments/types";
 import type { Conversation } from "../../conversations/types";
 import { ErrorNote } from "../../components/ui";
+import { isDesktop } from "../../desktop/bridge";
+import { ProjectFilesDialog } from "../../desktop/ProjectFilesDialog";
 import { useQuery } from "../../hooks";
 import type { Agent } from "../../types";
 import type { SearchPage } from "../types";
@@ -52,8 +54,15 @@ export function SourcePicker({
 }) {
   const [taskId, setTaskId] = useState("");
   const base = taskId ? `/conversations/${taskId}` : null;
+  const [projectFiles, setProjectFiles] = useState(false);
+  const [importedVersion, setImportedVersion] = useState("");
+  const [waitingForParse, setWaitingForParse] = useState(false);
+  const projectId = isDesktop()
+    ? tasks.find((task) => task.id === taskId)?.project_id
+    : null;
   const files = useQuery<AttachmentSummary[]>(
     base && source.kind === "attachment" ? `${base}/attachments` : null,
+    waitingForParse ? 1500 : 0,
   );
   const artifacts = useQuery<Output[]>(
     base && source.kind === "artifact"
@@ -69,6 +78,20 @@ export function SourcePicker({
   const file = files.data?.find(
     (item) => item.id === value?.id && item.version_id === value.version,
   );
+  const imported = files.data?.find(
+    (item) => item.version_id === importedVersion,
+  );
+  const importReady =
+    imported?.representation &&
+    ["ready", "partial"].includes(imported.representation.status);
+  useEffect(() => {
+    if (
+      imported &&
+      (importReady ||
+        !["queued", "running", "cancel_requested"].includes(imported.status))
+    )
+      setWaitingForParse(false);
+  }, [imported, importReady]);
   return (
     <div className="workflow-card workflow-stack">
       <strong>{source.key}</strong>
@@ -80,6 +103,8 @@ export function SourcePicker({
               value={taskId}
               onChange={(event) => {
                 setTaskId(event.target.value);
+                setImportedVersion("");
+                setWaitingForParse(false);
                 onChange(undefined);
                 setScope("");
               }}
@@ -143,6 +168,51 @@ export function SourcePicker({
           )}
           {source.kind === "attachment" && (
             <>
+              {projectId && (
+                <button
+                  type="button"
+                  className="button secondary"
+                  onClick={() => setProjectFiles(true)}
+                >
+                  从项目文件导入
+                </button>
+              )}
+              {projectId && projectFiles && (
+                <ProjectFilesDialog
+                  projectId={projectId}
+                  destination={{
+                    conversationId: taskId,
+                    availableCount: 1,
+                    availableBytes: 100 * 1024 * 1024,
+                    onImport: ([item]) => {
+                      if (item) {
+                        setImportedVersion(item.version_id);
+                        setWaitingForParse(true);
+                        if (
+                          item.id === value?.id &&
+                          item.version_id !== value.version
+                        ) {
+                          onChange(undefined);
+                          setScope("");
+                          setVision(false);
+                        }
+                      }
+                      files.refresh();
+                      setProjectFiles(false);
+                    },
+                  }}
+                  onClose={() => setProjectFiles(false)}
+                />
+              )}
+              {importedVersion && (
+                <p className="muted" role="status">
+                  {importReady
+                    ? "文件可用，请选择附件版本。"
+                    : waitingForParse
+                      ? "文件已导入，正在解析。"
+                      : "文件尚不可读取，请到来源任务检查附件。"}
+                </p>
+              )}
               <label>
                 已解析附件
                 <select

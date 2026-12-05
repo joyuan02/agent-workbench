@@ -107,11 +107,14 @@ class Worker:
         with pool_scope(self.clients):
             await executor.execute(lease)
 
-    async def run_forever(self) -> None:
+    async def run_forever(self, *, ready: asyncio.Event | None = None) -> None:
         logger.info("Worker started: %s", self.owner)
         try:
             while True:
                 await self.tick()
+                if ready is not None:
+                    ready.set()
+                    ready = None
                 await asyncio.sleep(0.2)
         finally:
             for task in self.tasks:

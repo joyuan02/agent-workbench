@@ -1,4 +1,4 @@
-import { Plus, ArrowUpRight, GitBranch, Trash2 } from "lucide-react";
+import { Plus, GitBranch, Trash2 } from "lucide-react";
 import { useItemActions } from "../components/ItemActions";
 import { useState } from "react";
 import type { Agent } from "../types";
@@ -186,6 +186,7 @@ function TaskCard({
   onDrag: () => void;
   onDragEnd: () => void;
 }) {
+  const owner = agents.find((agent) => agent.id === task.owner_agent_id);
   const actions = useItemActions(task.title, [
     { label: "打开", onSelect: () => onOpen(task.id) },
     ...(!readOnly
@@ -219,28 +220,26 @@ function TaskCard({
       }}
     >
       <button className="task-card-open" onClick={() => onOpen(task.id)}>
-        <span className="task-card-id">
-          <span>{task.task_code}</span>
-          <ArrowUpRight size={13} />
-        </span>
+        <span className="task-card-id">{task.task_code}</span>
+        <strong>{task.title}</strong>
         {task.parent_issue_id && (
-          <span className="task-card-context">
-            <GitBranch size={12} />
-            {parent?.task_code ?? "父任务"} · {parent?.title ?? ""}
+          <span className="task-card-context" title={parent?.title}>
+            <GitBranch size={12} aria-hidden="true" />
+            <span>
+              {parent ? `${parent.task_code} · ${parent.title}` : "父任务"}
+            </span>
           </span>
         )}
-        <strong>{task.title}</strong>
       </button>
       {actions.button}
       {actions.popup}
-      <small>
-        {agents.find((a) => a.id === task.owner_agent_id)?.name ??
-          "未设置负责人"}
-      </small>
-      {task.execution_status &&
-        !["succeeded", "skipped"].includes(task.execution_status) && (
-          <Status value={task.execution_status} />
-        )}
+      <div className="task-card-meta">
+        <small title={owner?.name}>{owner?.name ?? "未设置负责人"}</small>
+        {task.execution_status &&
+          !["succeeded", "skipped"].includes(task.execution_status) && (
+            <Status value={task.execution_status} />
+          )}
+      </div>
     </article>
   );
 }

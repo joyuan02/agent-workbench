@@ -6,6 +6,12 @@
 
 This file records version changes in the GitHub repository. Feature documentation covers setup and usage.
 
+## v0.18.0 · 2026-12-04
+
+- **Windows 桌面版 / Windows desktop app.** 安装包内置本地执行环境。支持首次启动新建工作区或复制旧版资料，以及在关闭窗口时选择保留后台执行。The installer includes the local runtime, with first-launch workspace import and an option to keep work running in the system tray. [桌面版指南](docs/desktop.md)
+- **本地文件 / Local files.** 桌面版可按项目授权文件夹，将明确选中的文件导入任务并保留附件版本。Grant folder access by project and import selected files into tasks as versioned attachments.
+- **工作区界面 / Workspace interface.** 简化项目导航与任务列表，压缩任务卡片，手机宽度下可横向切换看板阶段。Project navigation, task rows and cards use a more compact layout. At phone widths, the board scrolls horizontally across stages.
+
 ## v0.17.0 · 2026-11-14
 
 - **项目工作流 / Project workflows.** 从模板、空白或父子任务建流程，支持角色绑定、并行交接、人工输入和成果验收。Build workflows from templates, a blank definition or task hierarchies, with agent assignments, parallel handoffs, human input and acceptance. [项目工作流说明（v0.16.0 实现记录）](docs/releases/v0.16.0.md)

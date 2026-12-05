@@ -1,4 +1,5 @@
 from functools import lru_cache
+from os import environ
 from pathlib import Path
 
 from pydantic import Field, SecretStr
@@ -6,6 +7,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+ATTACHMENT_IMAGE_DIGEST_PATTERN = r"^(?:[A-Za-z0-9._:/-]+@sha256:|sha256:)[0-9a-f]{64}$"
 
 
 class Settings(BaseSettings):
@@ -29,13 +31,15 @@ class Settings(BaseSettings):
     attachment_docker_cli: Path | None = None
     attachment_doc_image: str | None = Field(
         default=None,
-        pattern=r"^(?:[A-Za-z0-9._:/-]+@sha256:|sha256:)[0-9a-f]{64}$",
+        pattern=ATTACHMENT_IMAGE_DIGEST_PATTERN,
     )
     attachment_office_image: str | None = Field(
         default=None,
-        pattern=r"^(?:[A-Za-z0-9._:/-]+@sha256:|sha256:)[0-9a-f]{64}$",
+        pattern=ATTACHMENT_IMAGE_DIGEST_PATTERN,
     )
     api_token: SecretStr = SecretStr("")
+    desktop_port: int | None = Field(default=None, ge=1, le=65535)
+    desktop_bridge_token: SecretStr = SecretStr("")
     credential_key: SecretStr = SecretStr("")
     credential_key_file: Path = PROJECT_ROOT / "data" / "secrets" / "channel.key"
 
@@ -66,4 +70,6 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
+    if "WORKBENCH_DESKTOP_PORT" in environ:
+        return Settings(_env_file=None)
     return Settings()

@@ -1,7 +1,7 @@
 import { MentionEditor } from "./MentionEditor";
 import type { Agent } from "../types";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp, Paperclip, Plus, Square, X } from "lucide-react";
+import { ArrowUp, FolderOpen, Paperclip, Plus, Square, X } from "lucide-react";
 import { useExecutionAction } from "./useExecutionAction";
 import { request } from "../api";
 import { ErrorNote, Modal } from "../components/ui";
@@ -13,6 +13,8 @@ import { AttachmentPanel } from "../attachments/AttachmentPanel";
 import { useAttachments } from "../attachments/useAttachments";
 import { useVisionAvailability } from "../attachments/useVisionAvailability";
 import { ExecutionPolicyEditor, executionMode } from "./ExecutionPolicy";
+import { isDesktop } from "../desktop/bridge";
+import { ProjectFilesDialog } from "../desktop/ProjectFilesDialog";
 import type {
   ConversationDetail,
   Execution,
@@ -94,6 +96,11 @@ function ConversationComposer({
       [],
   );
   const attachments = useAttachments(conversation.id);
+  const [projectFiles, setProjectFiles] = useState(false);
+  const desktopProject =
+    isDesktop() && conversation.kind === "workspace"
+      ? conversation.project_id
+      : null;
   const [recipients, setRecipients] = useState<string[]>([]);
   const vision = useVisionAvailability(
     conversation,
@@ -399,6 +406,32 @@ function ConversationComposer({
         disabled={inactive || busy}
         vision={vision}
       />
+      {projectFiles && desktopProject && (
+        <ProjectFilesDialog
+          projectId={desktopProject}
+          destination={{
+            conversationId: conversation.id,
+            availableCount: Math.max(
+              0,
+              20 - attachments.selected.length - attachments.uploads.length,
+            ),
+            availableBytes: Math.max(
+              0,
+              100 * 1024 * 1024 -
+                attachments.selected.reduce(
+                  (sum, entry) => sum + entry.item.size,
+                  0,
+                ) -
+                attachments.uploads.reduce((sum, entry) => sum + entry.size, 0),
+            ),
+            onImport: (items) => {
+              attachments.selectImported(items);
+              setProjectFiles(false);
+            },
+          }}
+          onClose={() => setProjectFiles(false)}
+        />
+      )}
       {(attachments.hasPending || draftNote) && (
         <div className="attachment-draft-note">
           <span>{draftNote ?? "解析不会自动发送消息。"}</span>
@@ -467,6 +500,17 @@ function ConversationComposer({
             >
               <Paperclip size={17} />
             </button>
+            {desktopProject && (
+              <button
+                className="icon-button"
+                aria-label="项目文件"
+                title="项目文件"
+                disabled={inactive || busy}
+                onClick={() => setProjectFiles(true)}
+              >
+                <FolderOpen size={17} />
+              </button>
+            )}
             <button
               className="icon-button"
               aria-label="引用或依赖"

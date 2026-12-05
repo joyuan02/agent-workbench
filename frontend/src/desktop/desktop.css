@@ -1,0 +1,83 @@
+.desktop-folders,
+.desktop-folder-results {
+  display: grid;
+  gap: 12px;
+}
+
+.desktop-folders p {
+  margin: 0;
+}
+
+.desktop-folder-toolbar,
+.desktop-folder-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.desktop-folder-toolbar label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.desktop-folder-toolbar .desktop-folder-select,
+.desktop-folder-toolbar input[type="search"] {
+  min-width: 12ch;
+  flex: 1;
+}
+
+.desktop-folder-select select {
+  min-width: 0;
+  flex: 1;
+}
+
+.desktop-folder-results,
+.desktop-revoke {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+.desktop-revoke .desktop-folder-toolbar {
+  margin-top: 8px;
+}
+
+.desktop-folder-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: min(34vh, 280px);
+  overflow-y: auto;
+  border-block: 1px solid var(--border);
+}
+
+.desktop-folder-list li + li {
+  border-top: 1px solid var(--border);
+}
+
+.desktop-folder-list label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 4px;
+  cursor: pointer;
+}
+
+.desktop-folder-list small,
+.desktop-file-empty {
+  color: var(--muted);
+}
+
+.desktop-file-empty {
+  padding: 16px 4px;
+}
+
+.desktop-file-name {
+  overflow-wrap: anywhere;
+}
+
+.desktop-folder-footer {
+  justify-content: space-between;
+}

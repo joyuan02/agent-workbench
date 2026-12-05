@@ -324,6 +324,26 @@ export function useAttachments(conversationId: string) {
       return [...previous, { item, ref: refFor(item) }];
     });
   };
+  const selectImported = (imported: AttachmentSummary[]) => {
+    updateSelection((previous) => {
+      const seen = new Set(previous.map((entry) => entry.ref.version_id));
+      const added: SelectedAttachment[] = [];
+      let size = previous.reduce((sum, entry) => sum + entry.item.size, 0);
+      for (const item of imported) {
+        if (seen.has(item.version_id)) continue;
+        if (
+          previous.length + added.length + uploadsNow.current.length >= 20 ||
+          size + item.size > 100 * 1024 * 1024
+        )
+          break;
+        seen.add(item.version_id);
+        added.push({ item, ref: refFor(item) });
+        size += item.size;
+      }
+      return [...previous, ...added];
+    });
+    setRevision((value) => value + 1);
+  };
   const changeRef = (versionId: string, value: AttachmentRef) =>
     updateSelection((previous) =>
       previous.map((entry) =>
@@ -453,6 +473,7 @@ export function useAttachments(conversationId: string) {
     blockers,
     hasPending: blockers.length > 0 || uploads.length > 0,
     addFiles,
+    selectImported,
     toggle,
     changeRef,
     action,

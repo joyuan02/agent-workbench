@@ -346,6 +346,13 @@ test("board columns count the whole project, load further pages, and move withou
     fullPage: true,
     animations: "disabled",
   });
+  // The later stages must be reachable without scrolling through the first lane.
+  const mobileBoard = board.locator(".task-board");
+  await expect
+    .poll(() => mobileBoard.evaluate((element) => element.scrollWidth))
+    .toBeGreaterThan(390);
+  await review.locator("h2").scrollIntoViewIfNeeded();
+  await expect(review.locator("h2")).toBeInViewport();
 });
 
 test("ending a resumable execution requires an explicit confirmation and sends one transition", async ({

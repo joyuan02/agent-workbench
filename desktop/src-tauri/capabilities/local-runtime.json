@@ -1,0 +1,8 @@
+{
+  "identifier": "local-runtime",
+  "description": "The MAC window may ask the operating system to choose a project folder.",
+  "local": false,
+  "windows": ["main"],
+  "remote": { "urls": ["http://127.0.0.1:*"] },
+  "permissions": ["allow-connect-project-folder"]
+}

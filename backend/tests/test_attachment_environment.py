@@ -60,6 +60,22 @@ def test_docker_probe_only_inspects_fixed_local_image(settings, monkeypatch):
     assert "run" not in commands[1] and "pull" not in commands[1]
 
 
+def test_native_pdf_does_not_require_docker_or_announce_ocr(settings, monkeypatch):
+    environment._cache.clear()
+    commands = []
+
+    def run(argv, **kwargs):
+        commands.append(argv)
+        return SimpleNamespace(returncode=0, stdout=b'{"pdf_native":true}')
+
+    monkeypatch.setattr(environment.subprocess, "run", run)
+    monkeypatch.setattr(environment, "resolve_docker_cli", lambda _: "installed-docker")
+    checks = {row["id"]: row for row in environment.inspect_environment(settings)["checks"]}
+    assert checks["pdf"]["ready"] and checks["pdf"]["label"] == "PDF 文字与预览"
+    assert not checks["ocr"]["ready"] and not checks["doc"]["ready"]
+    assert len(commands) == 1
+
+
 def test_health_route_projects_only_readiness(client, monkeypatch):
     monkeypatch.setattr(
         environment,

@@ -118,17 +118,19 @@ export function Modal({
   onClose,
   wide = false,
   side = false,
+  dismissible = true,
 }: {
   title: string;
   children: ReactNode;
   onClose: () => void;
   wide?: boolean;
   side?: boolean;
+  dismissible?: boolean;
 }) {
   const titleId = useId();
   const container = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
-  closeRef.current = onClose;
+  closeRef.current = dismissible ? onClose : () => {};
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     const node = container.current;
@@ -179,7 +181,7 @@ export function Modal({
     <div
       className={"modal-backdrop" + (side ? " drawer-backdrop" : "")}
       onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) closeRef.current();
       }}
     >
       <div
@@ -191,7 +193,13 @@ export function Modal({
       >
         <div className="modal-heading">
           <h2 id={titleId}>{title}</h2>
-          <button className="icon-button" aria-label="关闭" onClick={onClose}>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="关闭"
+            disabled={!dismissible}
+            onClick={onClose}
+          >
             <X size={19} />
           </button>
         </div>

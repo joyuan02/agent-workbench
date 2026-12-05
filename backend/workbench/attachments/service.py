@@ -191,6 +191,7 @@ def create_version(
     *,
     attachment_id=None,
     expected_version=None,
+    deduplicate=True,
 ):
     lock_graph(session)
     source_conversation(session, conversation_id, writable=True)
@@ -221,7 +222,7 @@ def create_version(
         if attachment.state != "active":
             raise Conflict("该上传对应的附件已移除，请重新选择文件上传")
         return attachment, record
-    if not attachment_id:
+    if not attachment_id and deduplicate:
         candidates = session.scalars(
             select(AttachmentVersion)
             .join(Attachment)

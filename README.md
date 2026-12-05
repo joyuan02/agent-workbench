@@ -31,6 +31,12 @@ MAC 是一个本地运行的多智能体协作工作台。你可以用自己创�
 
 ## 快速开始
 
+### 安装 Windows 桌面版
+
+Windows x64 安装版内置本地执行环境。首次打开可创建工作区或导入旧版资料，并可按项目授权读取本机文件夹。 [安装、迁移与本地文件](docs/desktop.md)
+
+### 从源码运行
+
 源码安装需要 **Git、Python 3.12+、Node.js 22.12+**。Windows PowerShell 示例：
 
 ```powershell

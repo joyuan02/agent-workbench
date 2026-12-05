@@ -34,7 +34,7 @@ def inspect_environment(settings, *, refresh=False):
             for key, value in os.environ.items()
             if key.upper() in {"SYSTEMROOT", "WINDIR", "TEMP", "TMP", "PATH", "COMSPEC", "PATHEXT"}
         }
-        flags = {"office": False, "pdf": False, "ocr": False}
+        flags = {"office": False, "pdf": False, "pdf_native": False, "ocr": False}
         try:
             result = subprocess.run(
                 [
@@ -88,7 +88,6 @@ def inspect_environment(settings, *, refresh=False):
         for name, label in (
             ("office", "DOCX / XLSX / PPTX"),
             ("ocr", "图片文字识别"),
-            ("pdf", "PDF / 扫描页"),
         ):
             rows.append(
                 {
@@ -100,6 +99,21 @@ def inspect_environment(settings, *, refresh=False):
                     else "独立解析依赖或离线模型未就绪，请检查本机解析环境",
                 }
             )
+        pdf_native_only = flags["pdf_native"] and not flags["pdf"]
+        rows.append(
+            {
+                "id": "pdf",
+                "label": "PDF 文字与预览" if pdf_native_only else "PDF / 扫描页",
+                "ready": flags["pdf"] or pdf_native_only,
+                "message": (
+                    "扫描件 OCR 和表格结构识别需要高级解析环境"
+                    if pdf_native_only
+                    else "本机依赖及所需离线模型已检查"
+                    if flags["pdf"]
+                    else "独立解析依赖或离线模型未就绪，请检查本机解析环境"
+                ),
+            }
+        )
         rows.append(
             {
                 "id": "doc",

@@ -26,6 +26,7 @@ from workbench.config import PROJECT_ROOT, Settings, get_settings
 from workbench.conversations.registry import import_existing_issues
 from workbench.conversations.routes import router as conversation_router
 from workbench.db import Database
+from workbench.desktop_routes import router as desktop_router
 from workbench.errors import DomainError
 from workbench.evaluation.routes import router as evaluation_router
 from workbench.experiment_center.routes import router as experiment_center_router
@@ -47,6 +48,14 @@ from workbench.runtime.routes import router as runtime_router
 from workbench.seed import seed_workspace
 from workbench.simulation.routes import router as scenario_router
 from workbench.skills.routes import router as skill_router
+
+_DESKTOP_CSP = (
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' blob: data:; media-src 'self' blob:; "
+    "connect-src 'self' http://ipc.localhost; "
+    "frame-src 'self' blob:; object-src 'none'; base-uri 'none'; "
+    "form-action 'self'; frame-ancestors 'none'"
+)
 
 
 def create_app(
@@ -84,24 +93,46 @@ def create_app(
     app.state.artifacts = ArtifactStore(settings.resolved_artifact_dir())
     app.state.attachments = BlobStore(settings.resolved_attachment_dir())
     app.state.qq = QQConnector(database, settings, app.state.artifacts)
+    desktop_host = f"127.0.0.1:{settings.desktop_port}" if settings.desktop_port else None
+    if desktop_host:
+        configured_token = settings.api_token.get_secret_value().encode()
+        bridge_token = settings.desktop_bridge_token.get_secret_value().encode()
+        if not configured_token or not bridge_token or secrets.compare_digest(
+            configured_token, bridge_token
+        ):
+            raise ValueError("desktop runtime requires distinct API and bridge tokens")
 
     @app.middleware("http")
     async def request_boundary(request: Request, call_next):
         request.state.request_id = str(uuid4())
-        configured_token = settings.api_token.get_secret_value()
-        if request.url.path.startswith("/api/") and configured_token:
-            supplied = request.headers.get("authorization", "")
-            if not secrets.compare_digest(supplied, f"Bearer {configured_token}"):
+        if desktop_host and request.headers.get("host") != desktop_host:
+            return JSONResponse({"code": "host_denied", "message": "请求主机不允许"}, 403)
+        configured_token = settings.api_token.get_secret_value().encode()
+        if configured_token and (desktop_host or request.url.path.startswith("/api/")):
+            supplied = request.headers.get("authorization", "").encode()
+            authorized = secrets.compare_digest(supplied, b"Bearer " + configured_token)
+            if desktop_host and not authorized:
+                cookie = request.cookies.get("mac_desktop_session", "").encode()
+                authorized = secrets.compare_digest(cookie, configured_token)
+            if not authorized:
                 return JSONResponse({"code": "unauthorized", "message": "需要访问令牌"}, 401)
         if request.method not in ("GET", "HEAD", "OPTIONS"):
             origin = request.headers.get("origin")
             same_origin = f"{request.url.scheme}://{request.url.netloc}"
-            allowed = {same_origin, "http://127.0.0.1:5173", "http://localhost:5173"}
+            allowed = (
+                {f"http://{desktop_host}"}
+                if desktop_host
+                else {same_origin, "http://127.0.0.1:5173", "http://localhost:5173"}
+            )
             if origin and origin not in allowed:
                 return JSONResponse({"code": "origin_denied", "message": "请求来源不允许"}, 403)
         response = await call_next(request)
         response.headers["X-Request-ID"] = request.state.request_id
         response.headers["X-Content-Type-Options"] = "nosniff"
+        if desktop_host:
+            response.headers["Content-Security-Policy"] = _DESKTOP_CSP
+            response.headers["Referrer-Policy"] = "no-referrer"
+            response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
         return response
 
     @app.exception_handler(DomainError)
@@ -234,6 +265,8 @@ def create_app(
         experiment_center_router,
     ):
         app.include_router(router, prefix="/api")
+    if desktop_host:
+        app.include_router(desktop_router, prefix="/api")
     app.add_middleware(RequestBodyLimit)
     frontend = PROJECT_ROOT / "frontend" / "dist"
     if frontend.is_dir():

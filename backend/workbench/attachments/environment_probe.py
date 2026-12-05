@@ -49,6 +49,7 @@ def main():
             {
                 "ocr": ocr,
                 "pdf": pdf,
+                "pdf_native": modules["pypdfium2"] and modules["PIL"],
                 "office": all(modules[name] for name in ("docx", "openpyxl", "pptx", "PIL")),
             }
         )

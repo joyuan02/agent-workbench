@@ -1,7 +1,8 @@
-"""Docling CPU pipeline, loaded only after local model hash verification."""
+"""PDFium native text and previews, plus Docling when local models are ready."""
 
 import io
 import math
+from contextlib import closing
 
 from .parser_image import MAX_PIXELS, checked_model_inventory, local_model, save_preview
 from .parsers import MAX_PAGES, ParserError, dependency
@@ -9,7 +10,12 @@ from .parsers import MAX_PAGES, ParserError, dependency
 
 def parse_pdf(ctx):
     try:
-        _parse_pdf(ctx)
+        try:
+            _parse_pdf(ctx)
+        except ParserError as exc:
+            if not exc.unavailable or ctx.result["segments"] or ctx.result["assets"]:
+                raise
+            _parse_native_pdf(ctx, exc.code)
     except ParserError:
         raise
     except Exception as exc:
@@ -19,6 +25,65 @@ def parse_pdf(ctx):
             "pdf_" + stage + "_failed",
             "本地PDF解析失败；请核对PDF和解析依赖，错误阶段及异常类型已记录，原件保持不变。",
         ) from exc
+
+
+def _check_pages(document):
+    page_count = len(document)
+    if page_count > MAX_PAGES:
+        raise ParserError("page_limit", "PDF超过200页限制，请拆分或选择页范围。")
+    for index in range(page_count):
+        with closing(document[index]) as page:
+            width, height = page.get_size()
+            if (
+                not math.isfinite(width * height)
+                or width <= 0
+                or height <= 0
+                or math.ceil(width) * math.ceil(height) > MAX_PIXELS
+            ):
+                raise ParserError("pdf_page_dimensions", "PDF页面尺寸超过安全渲染预算。")
+    return page_count
+
+
+def _parse_native_pdf(ctx, advanced_error):
+    parser = ctx.result["parser"]
+    parser.update(pdf_stage="native_open", pdf_backend="pypdfium2-native")
+    pdfium = dependency("pypdfium2")
+    ctx.used("pypdfium2")
+    render = ctx.options.get("render", True)
+    if render:
+        dependency("PIL.Image", "Pillow")
+        ctx.used("Pillow")
+    with closing(pdfium.PdfDocument(ctx.path)) as document:
+        ctx.result["page_count"] = _check_pages(document)
+        parser["pdf_stage"] = "native_extract"
+        for index in range(ctx.result["page_count"]):
+            locator = {"page": index + 1, "area": "full_page"}
+            with closing(document[index]) as page:
+                with closing(page.get_textpage()) as text_page:
+                    text = text_page.get_text_bounded().replace("\r\n", "\n").strip()
+                if text:
+                    ctx.segment("paragraph", text, locator)
+                if render:
+                    with closing(page.render(scale=1.0)) as bitmap:
+                        with bitmap.to_pil() as image:
+                            asset = save_preview(ctx, image.convert("RGB"), locator)
+                    ctx.segment(
+                        "page_image",
+                        "",
+                        locator,
+                        {"visual_interpretation": "not_performed"},
+                        [asset],
+                    )
+    ctx.result["coverage"].update(
+        text="native_only" if ctx.text_bytes else "not_found",
+        tables="not_processed",
+        images="page_previews" if render else "not_requested",
+        visual="not_performed",
+    )
+    parser["advanced_unavailable"] = advanced_error
+    parser.pop("pdf_stage", None)
+    text_result = "已读取 PDF 自带文字。" if ctx.text_bytes else "未找到可提取的 PDF 文字。"
+    ctx.warn("pdf_native_only", f"{text_result}扫描件 OCR 和表格结构识别需要高级解析环境。")
 
 
 def _parse_pdf(ctx):
@@ -33,26 +98,8 @@ def _parse_pdf(ctx):
     pdfium = dependency("pypdfium2")
     ctx.used("pypdfium2")
     ctx.result["parser"]["pdf_stage"] = "open"
-    document = pdfium.PdfDocument(ctx.path)
-    try:
-        page_count = len(document)
-        if page_count > MAX_PAGES:
-            raise ParserError("page_limit", "PDF超过200页限制，请拆分或选择页范围。")
-        for index in range(page_count):
-            page = document[index]
-            try:
-                width, height = page.get_size()
-                if (
-                    not math.isfinite(width * height)
-                    or width <= 0
-                    or height <= 0
-                    or width * height > MAX_PIXELS
-                ):
-                    raise ParserError("pdf_page_dimensions", "PDF页面尺寸超过安全渲染预算。")
-            finally:
-                page.close()
-    finally:
-        document.close()
+    with closing(pdfium.PdfDocument(ctx.path)) as document:
+        page_count = _check_pages(document)
     ctx.result["parser"]["pdf_stage"] = "dependencies"
     options_module = dependency("docling.datamodel.pipeline_options", "docling-slim")
     converter_module = dependency("docling.document_converter", "docling-slim")

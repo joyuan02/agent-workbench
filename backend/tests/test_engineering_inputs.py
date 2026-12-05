@@ -143,8 +143,10 @@ async def test_native_workspace_digest_binds_readonly_inputs_and_restart_never_r
     )
     engine.recover()
     assert engine.recovered_operations == 1
-    assert json.loads((root / "commands/interrupted.json").read_text())["status"] == "unknown"
-    assert json.loads((root / "commands/completed.json").read_text())["status"] == "succeeded"
+    interrupted = json.loads((root / "commands/interrupted.json").read_text(encoding="utf-8"))
+    completed = json.loads((root / "commands/completed.json").read_text(encoding="utf-8"))
+    assert interrupted["status"] == "unknown"
+    assert completed["status"] == "succeeded"
     assert path.read_bytes() == b"different" and not engine.processes
 
 

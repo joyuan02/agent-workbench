@@ -31,6 +31,12 @@ Each run records the agent and source versions, step deliverables and human deci
 
 ## Quick start
 
+### Install the Windows desktop app
+
+The Windows x64 installer includes the local runtime. On first launch, create a workspace or import an existing one. The desktop app lets you grant folder access for a specific project. [Desktop setup, migration and local files](docs/desktop.md)
+
+### Run from source
+
 Installing from source requires **Git, Python 3.12+ and Node.js 22.12+**. In Windows PowerShell:
 
 ```powershell
