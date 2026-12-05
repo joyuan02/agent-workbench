@@ -87,9 +87,21 @@ def require_message(session, message, source_id, selected_cases):
 def check_sources(session, run):
     from workbench.runtime.models import Artifact, IssueRun
 
-    expected_project = run.manifest.get("inputs", {}).get("project_workflow_project_id")
+    inputs = run.manifest.get("inputs", {})
+    review = inputs.get("independent_review")
+    expected_project = inputs.get("project_workflow_project_id")
+    reused = inputs.get("workflow_reused_node_ids")
+    if reused:
+        from workbench.project_workflows.reuse_guard import guard_reused_nodes
+
+        guard_reused_nodes(session, expected_project, reused)
+    if review:
+        expected_project = review["project_id"]
+        child = session.get(Conversation, run.conversation_id)
+        if not child or child.project_id != expected_project:
+            raise DomainError("input_scope_denied", "复核任务已移出原项目范围", 403)
     sources = set()
-    for reference in run.manifest.get("inputs", {}).get("references", []):
+    for reference in inputs.get("references", []):
         if reference.get("conversation_id"):
             sources.add(reference["conversation_id"])
     for identity in run.bound_input_ids or []:
@@ -101,8 +113,8 @@ def check_sources(session, run):
         item = session.get(Conversation, identity)
         if not item or deleted_task(session, item):
             raise DomainError("source_deleted", "本次引用的来源任务已删除，结果不再发布", 403)
-        if expected_project and item.project_id != expected_project:
-            raise DomainError("input_scope_denied", "工作流引用的来源已移出项目", 403)
+        if (review or expected_project) and item.project_id != expected_project:
+            raise DomainError("input_scope_denied", "本次引用的来源已移出原项目范围", 403)
 
 
 def freeze_resources(session, item, data):

@@ -19,6 +19,7 @@ from workbench.project_workflows.models import (
     WorkflowEvent,
 )
 from workbench.project_workflows.preflight import check_artifact
+from workbench.project_workflows.reuse_guard import MARKER, guard_reused_nodes
 from workbench.project_workflows.schemas import Definition, StaticInput
 from workbench.project_workflows.setup import task
 from workbench.runtime.artifacts import describe_artifact
@@ -139,12 +140,14 @@ def resolve_bindings(db, node, spec, nodes, snapshot, item):
     return bindings
 
 
-def queue(db, run, node, spec, snapshot, item, bindings, store):
+def queue(db, run, node, spec, snapshot, item, bindings, store, reused_node_ids):
     from workbench.attachments.schemas import AttachmentRef
     from workbench.attachments.service import freeze_refs
     from workbench.attachments.store import BlobStore
 
     inputs = deepcopy(snapshot["inputs"])
+    if reused_node_ids:
+        inputs[MARKER] = reused_node_ids
     actor = deepcopy(snapshot["actor"])
     checked_actor(db, actor, spec.required_capability_ids)
     execution_id = node.planned_execution_id
@@ -271,15 +274,36 @@ def queue(db, run, node, spec, snapshot, item, bindings, store):
 def ready(db, run, node, spec, nodes, store):
     snapshot = run.snapshot["nodes"][spec.key]
     item = task(db, snapshot["inputs"]["project_workflow_project_id"], node.conversation_id)
+    reused_node_ids = reused_ancestors(run, spec, nodes)
+    guard_reused_nodes(db, item.project_id, reused_node_ids, store=store)
     bindings = resolve_bindings(db, node, spec, nodes, snapshot, item)
     db.add_all(bindings)
     if spec.kind == "agent":
-        queue(db, run, node, spec, snapshot, item, bindings, store)
+        queue(db, run, node, spec, snapshot, item, bindings, store, reused_node_ids)
         set_node(db, run, node, "queued")
     else:
         set_node(
             db, run, node, "awaiting_input" if spec.kind == "human_input" else "awaiting_review"
         )
+
+
+def reused_ancestors(run, spec, nodes):
+    if not any(node.reused_from_node_run_id for node in nodes.values()):
+        return []
+    predecessors = {
+        entry["key"]: entry.get("depends_on", []) for entry in run.snapshot["definition"]["nodes"]
+    }
+    pending, seen, reused = list(spec.depends_on), set(), []
+    while pending:
+        key = pending.pop()
+        if key in seen:
+            continue
+        seen.add(key)
+        node = nodes[key]
+        if node.reused_from_node_run_id:
+            reused.append(node.id)
+        pending.extend(predecessors[key])
+    return sorted(reused)
 
 
 def sync_agent(db, run, node, spec):

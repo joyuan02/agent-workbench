@@ -100,3 +100,150 @@
     width: 100%;
   }
 }
+.workflow-usage-nodes > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.workflow-usage-nodes > .workflow-stack {
+  margin-top: 12px;
+}
+.workflow-usage-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  gap: 12px 18px;
+  margin: 0;
+}
+.workflow-usage-metrics dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+.workflow-usage-metrics dd {
+  margin: 3px 0 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.workflow-usage-nodes small {
+  display: block;
+}
+.workflow-usage-edge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  border-top: 1px solid var(--border-soft);
+  padding-top: 8px;
+}
+
+.workflow-stack fieldset.workflow-launch-fields {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.workflow-change-plan {
+  min-width: 0;
+  padding: var(--card-padding);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+}
+
+.workflow-card > summary + .workflow-change-plan {
+  margin-top: 14px;
+}
+
+.workflow-change-plan h3,
+.workflow-change-plan p,
+.workflow-comparison-side :is(h5, p),
+.workflow-card .workflow-actions h4 {
+  margin: 0;
+}
+
+.workflow-change-counts,
+.workflow-change-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.workflow-change-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.workflow-change-list {
+  display: grid;
+  gap: 10px;
+}
+
+.workflow-change-list > li {
+  padding: 11px 13px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--control-radius);
+}
+
+.workflow-change-list > li > ul,
+.workflow-comparison-side ul {
+  margin: 6px 0 0;
+  padding-inline-start: 18px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.workflow-change-options {
+  padding-block-start: 12px;
+}
+
+.workflow-stack fieldset.workflow-reuse-strategy {
+  gap: 10px;
+  margin: 0;
+}
+
+.workflow-reuse-strategy p {
+  margin: 0;
+}
+
+.workflow-change-plan .workflow-reuse-reason {
+  margin-top: 6px;
+}
+
+.workflow-comparison-grid {
+  display: grid;
+  align-items: stretch;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.workflow-comparison-side {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--control-radius);
+  background: var(--surface-raised);
+}
+
+.workflow-comparison-role {
+  display: grid;
+  gap: 4px;
+}
+
+.workflow-comparison-role small {
+  color: var(--muted);
+}
+
+.workflow-comparison-side .button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 620px) {
+  .workflow-comparison-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

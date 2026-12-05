@@ -683,7 +683,28 @@ export function ConversationPane({
             </>
           )}
           {artifactsOpen && (
-            <TaskArtifacts id={id} onClose={() => setArtifactsOpen(false)} />
+            <TaskArtifacts
+              task={value}
+              conversations={conversations}
+              agents={agents}
+              onClose={() => setArtifactsOpen(false)}
+              onChanged={onChanged}
+              onOpenTask={(conversationId) => {
+                setArtifactsOpen(false);
+                onOpenTask({
+                  conversation_id: conversationId,
+                  kind: "workspace",
+                });
+              }}
+              onQuote={
+                value.archived || value.deleted_at || value.project_workflow
+                  ? undefined
+                  : (reference) => {
+                      setArtifactsOpen(false);
+                      setQuoted(reference);
+                    }
+              }
+            />
           )}
           {memoryOpen && (
             <MemoryDrawer id={id} onClose={() => setMemoryOpen(false)} />

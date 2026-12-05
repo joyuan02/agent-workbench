@@ -115,10 +115,23 @@ class StaticBinding(StrictModel):
     scope: dict = Field(default_factory=dict, max_length=10)
 
 
+class ChangeReview(StrictModel):
+    baseline_run_id: Id
+    force_rerun_node_keys: list[Key] = Field(default_factory=list, max_length=30)
+    strategy: Literal["full", "affected_only"] = "full"
+
+
 class RunPreview(Revision):
     static_bindings: dict[Key, StaticBinding] = Field(default_factory=dict, max_length=40)
     predecessor_run_id: Id | None = None
     next_authorizations: list[Key] = Field(default_factory=list, max_length=30)
+    change_review: ChangeReview | None = None
+
+    @model_validator(mode="after")
+    def distinct_baseline_modes(self):
+        if self.predecessor_run_id and self.change_review:
+            raise ValueError("退回修订和变更复审需要分别启动")
+        return self
 
 
 class RunStart(RunPreview):

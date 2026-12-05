@@ -4,6 +4,8 @@ import { ErrorNote, Markdown, Modal } from "../../components/ui";
 import type { DeliveryVersion } from "../../conversations/deliveryTypes";
 import { useQuery } from "../../hooks";
 import { labels, type Run, type RunNode } from "./types";
+import { WorkflowUsage } from "./WorkflowUsage";
+import { WorkflowChangePlan } from "./WorkflowChangePlan";
 
 const commandNames: Record<string, string> = {
   retry_failed_node: "重试步骤",
@@ -322,11 +324,13 @@ export function WorkflowRun({
   openTask,
   onChange,
   onRevise,
+  onOpenRun,
 }: {
   id: string;
   openTask: (id: string) => void;
   onChange: () => void;
   onRevise: (run: string) => void;
+  onOpenRun: (id: string) => void;
 }) {
   const query = useQuery<Run>(`/project-workflow-runs/${id}`, 1200);
   const [artifactId, setArtifactId] = useState("");
@@ -384,12 +388,24 @@ export function WorkflowRun({
         )}
       </header>
       <ErrorNote message={query.error || error} />
+      <WorkflowUsage key={run.id} run={run} onArtifact={setArtifactId} />
+      {run.change_plan && (
+        <details className="workflow-card">
+          <summary>查看启动时的变更影响</summary>
+          <WorkflowChangePlan
+            plan={run.change_plan}
+            titles={new Map(run.nodes.map((node) => [node.key, node.title]))}
+          />
+        </details>
+      )}
       {run.nodes.map((node) => (
         <article className="workflow-card workflow-stack" key={node.key}>
           <div className="workflow-actions">
             <strong>{node.title}</strong>
             <span className={`workflow-status status-${node.status}`}>
-              {labels[node.status] || node.status}
+              {node.reused_from
+                ? "沿用既有成果"
+                : labels[node.status] || node.status}
             </span>
             <button
               className="button"
@@ -402,6 +418,20 @@ export function WorkflowRun({
             <small title={node.agent_version_id}>
               {node.actor} · 已冻结角色版本
             </small>
+          )}
+          {node.reused_from && (
+            <div className="workflow-actions">
+              <small className="muted">
+                本轮此步骤沿用已有成果，没有发起新的模型尝试。
+              </small>
+              <button
+                type="button"
+                className="button ghost small"
+                onClick={() => onOpenRun(node.reused_from!.run_id)}
+              >
+                查看来源运行
+              </button>
+            </div>
           )}
           {node.reason && <ErrorNote message={node.reason.message} />}
           {!!node.inputs.length && (

@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from workbench.api import session
+from workbench.conversations.independent_reviews import router as independent_review_router
 from workbench.conversations.models import Conversation, ConversationExecution, Material
 from workbench.conversations.registry import (
     add_member,
@@ -39,6 +40,7 @@ from workbench.conversations.views import (
 from workbench.errors import Conflict, NotFound
 
 router = APIRouter(tags=["conversations"])
+router.include_router(independent_review_router)
 SessionDep = Annotated[Session, Depends(session, scope="function")]
 
 

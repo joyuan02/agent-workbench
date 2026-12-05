@@ -50,6 +50,9 @@ test("user-created agents run a project template and approve the bound result", 
   await expect(
     run.getByRole("heading", { name: "已验收", exact: true }),
   ).toBeVisible();
+  await run.getByText("用量与交接", { exact: true }).click();
+  await expect(run.getByText("来源交接", { exact: true })).toBeVisible();
+  await expect(run.getByText("整轮历时", { exact: true })).toBeVisible();
   await run
     .getByRole("button", { name: "candidate · v1", exact: true })
     .click();

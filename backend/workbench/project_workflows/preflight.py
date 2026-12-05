@@ -4,6 +4,7 @@ from pydantic import ValidationError
 from sqlalchemy import or_, select
 
 from workbench.attachments.context import validate_media_actors
+from workbench.attachments.models import AttachmentVersion
 from workbench.attachments.schemas import AttachmentRef
 from workbench.common import fingerprint
 from workbench.conversations.inputs import actor_snapshot, freeze_inputs
@@ -18,6 +19,7 @@ from workbench.conversations.schemas import RunSettings, TaskRequest
 from workbench.errors import DomainError
 from workbench.framework.context_policy import ContextPolicy
 from workbench.policies import MAX_REQUEST_BYTES
+from workbench.project_workflows import impact, reuse
 from workbench.project_workflows.definition import indexed, validate_definition
 from workbench.project_workflows.models import NodeRun, NodeSubmission, ProjectWorkflowRun
 from workbench.project_workflows.reservations import assert_free
@@ -195,11 +197,18 @@ def node_snapshot(db, flow, node, sources, data, settings, store, revision_note)
         )
     refs_by_id = {ref["id"]: ref for ref in inputs["references"]}
     attachments_by_id = {
-        (ref["attachment_id"], ref["version_id"]): ref for ref in inputs["attachment_refs"]
+        (ref["attachment_id"], ref["version_id"], ref["representation_id"]): ref
+        for ref in inputs["attachment_refs"]
     }
     for ref in refs.values():
         if ref["kind"] == "attachment":
-            ref.update(attachments_by_id[(ref["id"], ref["version"])])
+            representation = ref["scope"].get("representation_id")
+            if not representation:
+                representation = db.get(AttachmentVersion, ref["version"]).current_representation_id
+            frozen = attachments_by_id.get((ref["id"], ref["version"], representation))
+            if not frozen:
+                raise DomainError("attachment_not_ready", "附件派生表示已有变化，请重新预检", 409)
+            ref.update(frozen)
             ref["content_hash"] = fingerprint(ref)
         else:
             ref["content_hash"] = refs_by_id[ref["id"]]["content_hash"]
@@ -220,6 +229,29 @@ def prepare(db, flow, data, settings, store):
     revision(flow, data.expected_revision, "draft_revision")
     project = get_project(db, flow.project_id, writable=True)
     notes, snapshots, errors, warnings = {}, {}, [], []
+    inherited, plan = {}, None
+    baseline = (
+        db.get(ProjectWorkflowRun, data.change_review.baseline_run_id)
+        if data.change_review
+        else None
+    )
+    if data.change_review and not (
+        baseline
+        and baseline.project_workflow_id == flow.id
+        and baseline.status == "completed"
+        and baseline.finished_at is not None
+    ):
+        return (
+            None,
+            [
+                {
+                    "code": "baseline_invalid",
+                    "message": "请选择同一工作流已完成验收的运行作为基线",
+                }
+            ],
+            [],
+            None,
+        )
     if data.predecessor_run_id:
         predecessor = get(db, ProjectWorkflowRun, data.predecessor_run_id)
         if predecessor.project_workflow_id != flow.id or not predecessor.finished_at:
@@ -238,14 +270,30 @@ def prepare(db, flow, data, settings, store):
             raise DomainError("predecessor_invalid", "退回指定的修订步骤已被移除")
         sources = indexed(definition.sources)
     except DomainError as exc:
-        return None, [{"code": exc.code, "message": exc.message, **exc.details}], []
+        return None, [{"code": exc.code, "message": exc.message, **exc.details}], [], None
+    submitted = data.static_bindings
+    if baseline:
+        submitted, inherited = impact.inherit_static_bindings(
+            baseline.snapshot, definition, submitted
+        )
+        unknown_nodes = sorted(set(data.change_review.force_rerun_node_keys) - nodes.keys())
+        if unknown_nodes:
+            errors.append(
+                {
+                    "code": "invalid_change_nodes",
+                    "message": "强制重跑的步骤已不在当前工作流中",
+                    "node_keys": unknown_nodes,
+                }
+            )
+    effective = data.model_copy(update={"static_bindings": submitted})
     if set(data.static_bindings) - sources.keys() or set(data.next_authorizations) - nodes.keys():
         errors.append({"code": "invalid_binding", "message": "引用了未定义的资料或步骤"})
     for key, node in nodes.items():
         try:
             snapshots[key] = node_snapshot(
-                db, flow, node, sources, data, settings, store, notes.get(key)
+                db, flow, node, sources, effective, settings, store, notes.get(key)
             )
+            impact.check_inherited(node, snapshots[key], inherited)
             if (
                 snapshots[key]["actor"]
                 and snapshots[key]["actor"]["agent_config"]["model"]["provider"] == "demo"
@@ -315,8 +363,18 @@ def prepare(db, flow, data, settings, store):
                         "missing_task_ids": missing,
                     }
                 )
+    if baseline:
+        plan = impact.plan(
+            baseline.snapshot,
+            definition,
+            snapshots,
+            data.change_review,
+            inherited,
+            impact.note_sensitive_keys(db, baseline.id),
+        )
+        reuse.apply(db, flow, store, baseline, definition, snapshots, data.change_review, plan)
     if errors:
-        return None, errors, warnings
+        return None, errors, warnings, plan
     snapshot = {
         "schema_version": 1,
         "definition": deepcopy(flow.definition),
@@ -326,6 +384,14 @@ def prepare(db, flow, data, settings, store):
         "project_revision": project.revision,
         "predecessor_run_id": data.predecessor_run_id,
     }
+    if baseline:
+        snapshot["change_review"] = {
+            "baseline_run_id": baseline.id,
+            "baseline_snapshot_hash": baseline.snapshot_hash,
+            "force_rerun_node_keys": sorted(set(data.change_review.force_rerun_node_keys)),
+            "strategy": data.change_review.strategy,
+        }
+        snapshot["change_plan"] = plan
     if len(str(snapshot).encode("utf-8")) > MAX_REQUEST_BYTES * 10:
         raise DomainError("context_limit", "本批次的冻结资料过长，请拆分流程")
-    return snapshot, [], warnings
+    return snapshot, [], warnings, plan

@@ -5,13 +5,15 @@ import sqlite3
 from contextlib import closing
 
 import pytest
+from alembic import command
+from alembic.config import Config
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
 from tests.test_channels import create_channel
 from workbench.channels.credentials import CredentialVault
 from workbench.channels.models import ChannelVersion
-from workbench.config import Settings
+from workbench.config import PROJECT_ROOT, Settings
 from workbench.db import Database
 from workbench.desktop_import import import_profile, read_configured_model
 from workbench.main import create_app
@@ -205,11 +207,19 @@ def test_profile_copy_preserves_snapshot_and_encrypted_connections(tmp_path, set
 
     # A clean legacy shutdown often removes WAL/SHM sidecars. Importing the
     # closed profile must not recreate them, even though it retains WAL mode.
-    with closing(sqlite3.connect(data / "workbench.db")) as original:
-        original.execute("DROP TABLE attachment_desktop_file_bindings")
-        original.execute("DROP TABLE desktop_folders")
-        original.execute("UPDATE alembic_version SET version_num = '0024a20261114'")
-        original.commit()
+    migrations = Config(str(PROJECT_ROOT / "backend" / "alembic.ini"))
+    migrations.set_main_option("script_location", str(PROJECT_ROOT / "backend" / "migrations"))
+    original_database = Database(config.resolved_database_url())
+    try:
+        with original_database.engine.connect() as original:
+            original.exec_driver_sql("PRAGMA foreign_keys=OFF")
+            original.commit()
+            with original.begin():
+                migrations.attributes["connection"] = original
+                command.downgrade(migrations, "0024a20261114")
+                assert original.exec_driver_sql("PRAGMA foreign_key_check").first() is None
+    finally:
+        original_database.close()
     before = {item.name: item.stat().st_mtime_ns for item in data.glob("workbench.db*")}
     stopped_copy = tmp_path / "copy-of-stopped-profile"
     import_profile(legacy, stopped_copy)

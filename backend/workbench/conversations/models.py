@@ -92,6 +92,20 @@ class Material(Base):
     created_at: Mapped[float] = mapped_column(default=now)
 
 
+class IndependentReview(Base):
+    __tablename__ = "independent_reviews"
+    __table_args__ = (
+        UniqueConstraint("conversation_id", "request_key", name="uq_independent_review_request"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    conversation_id: Mapped[str] = mapped_column(ForeignKey("conversations.id"))
+    execution_id: Mapped[str] = mapped_column(ForeignKey("conversation_executions.id"), unique=True)
+    request_key: Mapped[str] = mapped_column(String(120))
+    request_hash: Mapped[str] = mapped_column(String(64))
+    snapshot: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[float] = mapped_column(default=now)
+
+
 class TaskTransition(Base):
     __tablename__ = "task_transitions"
     __table_args__ = (UniqueConstraint("conversation_id", "request_key"),)

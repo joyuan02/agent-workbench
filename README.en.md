@@ -12,7 +12,7 @@ MAC is a locally run workbench for coordinating AI agents you create. Give each 
 | --- | --- |
 | **Create your own agents** | Configure agents for research, evidence checking or independent review. Try them in private chat before assigning them to a project. |
 | **Run project workflows** | Organize tasks and materials in projects, split work into parent and child tasks, and build workflows from a template, a blank definition or existing child tasks. Choose who executes each step, when it runs and what it receives. |
-| **Review sources and deliverables** | Select reading ranges in PDFs, Word files, spreadsheets, images and other attachments. See which inputs agents used, inspect deliverable versions, and record acceptance, revision requests and open questions. |
+| **Review sources and deliverables** | Select reading ranges in PDFs, Word files, spreadsheets, images and other attachments. Assign a separate agent to independently review a deliverable, then bring the review back into the original task. |
 | **Compare strategies in scenario experiments** | Compare rule-based strategies or run agents in the same defined scenarios. Inspect actions, execution traces and goal attainment under those assumptions. |
 | **Connect to QQ** | Start and check approved workflows through a coordinator bot, and optionally assign separate QQ bot identities to selected agents. [QQ setup guide](docs/QQ.md) |
 
@@ -27,7 +27,7 @@ Suppose you want to compare two check-in plans for an event:
 3. Run preflight and start. One agent drafts a plan, two agents check evidence and constraints in parallel, and the drafting agent combines their findings into a revision. Each step receives its designated upstream deliverables.
 4. Open **Final Review (最终验收)** to inspect the report, trace the original proposal and objections, and accept the result or request revision. A workflow can also include a human input step when it needs new information.
 
-Each run records the agent and source versions, step deliverables and human decisions. You can reuse the same template with another set of agents. [Project workflow specification](docs/PROJECT_WORKFLOW_SPEC.md) · [Deliverable review and scoped learning](docs/work-assurance.md)
+Open **Usage and Handoffs (用量与交接)** to inspect execution, wait times and source versions. When conditions change, start a **Change Review (变更复审)** from an accepted run. Preview the impact, then compare deliverables and decisions from the two runs. You can opt in to reusing eligible intermediate results, with fresh acceptance for each run. You can also reuse the same template with another set of agents. [Project workflow specification](docs/PROJECT_WORKFLOW_SPEC.md) · [Deliverable review and scoped learning](docs/work-assurance.md)
 
 ## Quick start
 

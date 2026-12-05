@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { post, request } from "../../api";
+import { ApiError, post, request } from "../../api";
 import type { AttachmentSummary } from "../../attachments/types";
 import type { Conversation } from "../../conversations/types";
 import { ErrorNote } from "../../components/ui";
@@ -9,9 +9,10 @@ import { useQuery } from "../../hooks";
 import type { Agent } from "../../types";
 import type { SearchPage } from "../types";
 import { WorkflowEditor } from "./WorkflowEditor";
+import { WorkflowChangePlan } from "./WorkflowChangePlan";
+import { runLabel, WorkflowComparison } from "./WorkflowComparison";
 import { WorkflowRun } from "./WorkflowRun";
 import {
-  labels,
   type Binding,
   type Output,
   type Preview,
@@ -45,12 +46,14 @@ export function SourcePicker({
   tasks,
   value,
   onChange,
+  baselineState,
 }: {
   source: Source;
   flow: Workflow;
   tasks: Conversation[];
   value: Binding | undefined;
   onChange: (value?: Binding) => void;
+  baselineState?: "pending" | "inherited" | "missing";
 }) {
   const [taskId, setTaskId] = useState("");
   const base = taskId ? `/conversations/${taskId}` : null;
@@ -95,6 +98,35 @@ export function SourcePicker({
   return (
     <div className="workflow-card workflow-stack">
       <strong>{source.key}</strong>
+      {baselineState && (
+        <div className="workflow-actions">
+          <small className="muted">
+            {value
+              ? "将使用新选的资料"
+              : baselineState === "inherited"
+                ? "沿用基线冻结版本"
+                : baselineState === "missing"
+                  ? "基线中没有这项资料，请选择来源。"
+                  : "留空时沿用基线冻结版本"}
+          </small>
+          {value && (
+            <button
+              type="button"
+              className="button ghost small"
+              onClick={() => {
+                setTaskId("");
+                setScope("");
+                setVision(false);
+                setImportedVersion("");
+                setWaitingForParse(false);
+                onChange(undefined);
+              }}
+            >
+              恢复沿用基线
+            </button>
+          )}
+        </div>
+      )}
       {
         <>
           <label>
@@ -346,11 +378,16 @@ export function ProjectWorkflows({
   const [bindings, setBindings] = useState<Record<string, Binding>>({});
   const [nextAuthorizations, setNextAuthorizations] = useState<string[]>([]);
   const [predecessor, setPredecessor] = useState("");
+  const [changeBaseline, setChangeBaseline] = useState("");
+  const [forcedNodes, setForcedNodes] = useState<string[]>([]);
+  const [affectedOnly, setAffectedOnly] = useState(false);
+  const [comparing, setComparing] = useState(false);
   const [launch, setLaunch] = useState(false);
   const [templateTitle, setTemplateTitle] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const launchPanel = useRef<HTMLElement>(null);
   const mutation = useRef<{ payload: string; key: string } | undefined>(
     undefined,
   );
@@ -364,9 +401,16 @@ export function ProjectWorkflows({
     flow ? `/project-workflows/${flow.id}/runs` : null,
     3200,
   );
+  const selectedRun = history.data?.find((run) => run.id === runId);
+  const baseline = history.data?.find((run) => run.id === changeBaseline);
+  const finishedRuns =
+    history.data?.filter((run) => run.finished_at != null) ?? [];
   const selectedTemplate = templates.data
     ?.flatMap((item) => item.versions)
     .find((version) => version.id === setup.template_version_id);
+  useEffect(() => {
+    if (launch) launchPanel.current?.focus();
+  }, [launch, changeBaseline, predecessor]);
 
   function select(id: string, run = "") {
     const url = new URL(location.href);
@@ -406,12 +450,36 @@ export function ProjectWorkflows({
     return post<T>(path, body, { "Idempotency-Key": mutation.current.key });
   }
 
+  function openLaunch(
+    context: { predecessor?: string; baseline?: string } = {},
+  ) {
+    setEditor(false);
+    setLaunch(true);
+    setPreview(undefined);
+    setBindings({});
+    setNextAuthorizations([]);
+    setPredecessor(context.predecessor ?? "");
+    setChangeBaseline(context.baseline ?? "");
+    setForcedNodes([]);
+    setAffectedOnly(false);
+    setError("");
+  }
+
   const runParameters = flow
     ? {
         expected_revision: flow.draft_revision,
         static_bindings: bindings,
         predecessor_run_id: predecessor || null,
         next_authorizations: nextAuthorizations,
+        ...(changeBaseline
+          ? {
+              change_review: {
+                baseline_run_id: changeBaseline,
+                force_rerun_node_keys: forcedNodes,
+                ...(affectedOnly ? { strategy: "affected_only" } : {}),
+              },
+            }
+          : {}),
       }
     : null;
   return (
@@ -446,6 +514,10 @@ export function ProjectWorkflows({
               setPreview(undefined);
               setBindings({});
               setNextAuthorizations([]);
+              setPredecessor("");
+              setChangeBaseline("");
+              setForcedNodes([]);
+              setAffectedOnly(false);
             }}
           >
             <option value="">选择工作流</option>
@@ -638,10 +710,8 @@ export function ProjectWorkflows({
             <button
               className="button primary"
               onClick={() => {
-                setLaunch(!launch);
-                setEditor(false);
-                setPreview(undefined);
-                setPredecessor("");
+                if (launch && !predecessor && !changeBaseline) setLaunch(false);
+                else openLaunch();
               }}
             >
               运行流程
@@ -716,58 +786,149 @@ export function ProjectWorkflows({
             <section
               className="workflow-card workflow-stack"
               aria-label="运行预检"
+              tabIndex={-1}
+              ref={launchPanel}
             >
-              <strong>{predecessor ? "预检修订批次" : "运行预检"}</strong>
-              {flow.definition.sources
-                .filter((source) =>
-                  flow.definition.nodes.some((node) =>
-                    Object.values(node.inputs).some(
-                      (input) =>
-                        "source_key" in input &&
-                        input.source_key === source.key,
-                    ),
-                  ),
-                )
-                .map((source) => (
-                  <SourcePicker
-                    key={source.key}
-                    source={source}
-                    flow={flow}
-                    tasks={tasks.data?.items || []}
-                    value={bindings[source.key]}
-                    onChange={(value) => {
-                      const changed = { ...bindings };
-                      if (value) changed[source.key] = value;
-                      else delete changed[source.key];
-                      setBindings(changed);
-                      setPreview(undefined);
-                    }}
-                  />
-                ))}
-              <details>
-                <summary>一次性权限</summary>
-                {flow.definition.nodes
-                  .filter((node) => node.kind === "agent")
-                  .map((node) => (
-                    <label className="workflow-check" key={node.key}>
+              <strong>
+                {changeBaseline
+                  ? "预检变更复审"
+                  : predecessor
+                    ? "预检修订批次"
+                    : "运行预检"}
+              </strong>
+              {changeBaseline && (
+                <p className="muted">
+                  基线{" "}
+                  {baseline ? runLabel(baseline) : changeBaseline.slice(0, 8)}。
+                  留空的资料会沿用基线冻结版本。
+                </p>
+              )}
+              <fieldset
+                className="workflow-launch-fields workflow-stack"
+                disabled={busy}
+              >
+                {changeBaseline && (
+                  <fieldset className="workflow-stack workflow-reuse-strategy">
+                    <legend>重跑方式</legend>
+                    <label className="workflow-check">
                       <input
-                        type="checkbox"
-                        checked={nextAuthorizations.includes(node.key)}
-                        onChange={(event) => {
-                          setNextAuthorizations(
-                            event.target.checked
-                              ? [...nextAuthorizations, node.key]
-                              : nextAuthorizations.filter(
-                                  (key) => key !== node.key,
-                                ),
-                          );
+                        type="radio"
+                        name="workflow-reuse-strategy"
+                        checked={!affectedOnly}
+                        onChange={() => {
+                          setAffectedOnly(false);
                           setPreview(undefined);
                         }}
                       />
-                      {node.title}
+                      重跑全部步骤
                     </label>
+                    <label className="workflow-check">
+                      <input
+                        type="radio"
+                        name="workflow-reuse-strategy"
+                        checked={affectedOnly}
+                        onChange={() => {
+                          setAffectedOnly(true);
+                          setPreview(undefined);
+                        }}
+                      />
+                      仅重跑受影响步骤
+                    </label>
+                    {affectedOnly && (
+                      <p className="muted">
+                        只有可以核实来源的既有成果才会沿用。影响待确认的步骤和人工确认仍由本轮处理。
+                      </p>
+                    )}
+                  </fieldset>
+                )}
+                {flow.definition.sources
+                  .filter((source) =>
+                    flow.definition.nodes.some((node) =>
+                      Object.values(node.inputs).some(
+                        (input) =>
+                          "source_key" in input &&
+                          input.source_key === source.key,
+                      ),
+                    ),
+                  )
+                  .map((source) => (
+                    <SourcePicker
+                      key={`${changeBaseline}:${predecessor}:${source.key}`}
+                      source={source}
+                      flow={flow}
+                      tasks={tasks.data?.items || []}
+                      value={bindings[source.key]}
+                      baselineState={
+                        changeBaseline
+                          ? preview?.change_plan?.inherited_source_keys
+                            ? preview.change_plan.inherited_source_keys.includes(
+                                source.key,
+                              )
+                              ? "inherited"
+                              : "missing"
+                            : "pending"
+                          : undefined
+                      }
+                      onChange={(value) => {
+                        const changed = { ...bindings };
+                        if (value) changed[source.key] = value;
+                        else delete changed[source.key];
+                        setBindings(changed);
+                        setPreview(undefined);
+                      }}
+                    />
                   ))}
-              </details>
+                <details>
+                  <summary>一次性权限</summary>
+                  {flow.definition.nodes
+                    .filter((node) => node.kind === "agent")
+                    .map((node) => (
+                      <label className="workflow-check" key={node.key}>
+                        <input
+                          type="checkbox"
+                          checked={nextAuthorizations.includes(node.key)}
+                          onChange={(event) => {
+                            setNextAuthorizations(
+                              event.target.checked
+                                ? [...nextAuthorizations, node.key]
+                                : nextAuthorizations.filter(
+                                    (key) => key !== node.key,
+                                  ),
+                            );
+                            setPreview(undefined);
+                          }}
+                        />
+                        {node.title}
+                      </label>
+                    ))}
+                </details>
+                {changeBaseline && (
+                  <details>
+                    <summary>另外标记需复审的步骤</summary>
+                    <div className="workflow-stack workflow-change-options">
+                      {flow.definition.nodes.map((node) => (
+                        <label className="workflow-check" key={node.key}>
+                          <input
+                            type="checkbox"
+                            checked={forcedNodes.includes(node.key)}
+                            onChange={(event) => {
+                              setForcedNodes(
+                                event.target.checked
+                                  ? [...forcedNodes, node.key]
+                                  : forcedNodes.filter(
+                                      (key) => key !== node.key,
+                                    ),
+                              );
+                              setPreview(undefined);
+                            }}
+                          />
+                          {node.title}
+                        </label>
+                      ))}
+                    </div>
+                  </details>
+                )}
+              </fieldset>
               {preview && (
                 <>
                   <strong>
@@ -782,6 +943,19 @@ export function ProjectWorkflows({
                         {item.message}
                       </div>
                     ),
+                  )}
+                  {preview.change_plan && (
+                    <WorkflowChangePlan
+                      plan={preview.change_plan}
+                      titles={
+                        new Map(
+                          flow.definition.nodes.map((node) => [
+                            node.key,
+                            node.title,
+                          ]),
+                        )
+                      }
+                    />
                   )}
                 </>
               )}
@@ -800,7 +974,7 @@ export function ProjectWorkflows({
                     )
                   }
                 >
-                  检查运行条件
+                  {changeBaseline ? "预览变更影响" : "检查运行条件"}
                 </button>
                 {preview?.valid && (
                   <button
@@ -808,13 +982,25 @@ export function ProjectWorkflows({
                     disabled={busy}
                     onClick={() =>
                       void perform(async () => {
-                        const result = await change<{ run_id: string }>(
-                          `/project-workflows/${flow.id}/runs`,
-                          {
-                            ...runParameters,
-                            preview_hash: preview.preview_hash,
-                          },
-                        );
+                        let result: { run_id: string };
+                        try {
+                          result = await change<{ run_id: string }>(
+                            `/project-workflows/${flow.id}/runs`,
+                            {
+                              ...runParameters,
+                              preview_hash: preview.preview_hash,
+                            },
+                          );
+                        } catch (cause) {
+                          if (
+                            cause instanceof ApiError &&
+                            cause.status === 409
+                          ) {
+                            setPreview(undefined);
+                            flows.refresh();
+                          }
+                          throw cause;
+                        }
                         select(flow.id, result.run_id);
                         setLaunch(false);
                         history.refresh();
@@ -828,22 +1014,65 @@ export function ProjectWorkflows({
             </section>
           )}
           {!!history.data?.length && (
-            <label>
-              运行历史
-              <select
-                value={runId}
-                onChange={(event) => select(flow.id, event.target.value)}
-              >
-                <option value="">选择一次运行</option>
-                {history.data.map((item) => (
-                  <option value={item.id} key={item.id}>
-                    {new Date(item.created_at * 1000).toLocaleString()} ·{" "}
-                    {labels[item.status] || item.status}
-                    {item.predecessor_run_id && " · 修订"}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <section className="workflow-stack" aria-label="运行历史与操作">
+              <label>
+                运行历史
+                <select
+                  value={runId}
+                  disabled={busy}
+                  onChange={(event) => select(flow.id, event.target.value)}
+                >
+                  <option value="">选择一次运行</option>
+                  {history.data.map((item) => (
+                    <option value={item.id} key={item.id}>
+                      {runLabel(item)}
+                      {item.change_baseline_run_id
+                        ? " · 变更复审"
+                        : item.predecessor_run_id
+                          ? " · 修订"
+                          : ""}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="workflow-actions">
+                {selectedRun?.finished_at != null && (
+                  <button
+                    type="button"
+                    className="button secondary"
+                    disabled={busy}
+                    onClick={() => openLaunch({ baseline: selectedRun.id })}
+                  >
+                    发起变更复审
+                  </button>
+                )}
+                {finishedRuns.length >= 2 && (
+                  <button
+                    type="button"
+                    className="button secondary"
+                    disabled={busy}
+                    onClick={() => setComparing(true)}
+                  >
+                    比较运行
+                  </button>
+                )}
+              </div>
+            </section>
+          )}
+          {comparing && (
+            <WorkflowComparison
+              runs={finishedRuns}
+              selectedId={runId}
+              onClose={() => setComparing(false)}
+              onOpenRun={(id) => {
+                select(flow.id, id);
+                setComparing(false);
+              }}
+              onOpenTask={(id) => {
+                setComparing(false);
+                openTask(id);
+              }}
+            />
           )}
           {runId && (
             <WorkflowRun
@@ -851,12 +1080,8 @@ export function ProjectWorkflows({
               id={runId}
               openTask={openTask}
               onChange={history.refresh}
-              onRevise={(run) => {
-                setPredecessor(run);
-                setLaunch(true);
-                setEditor(false);
-                setPreview(undefined);
-              }}
+              onRevise={(run) => openLaunch({ predecessor: run })}
+              onOpenRun={(id) => select(flow.id, id)}
             />
           )}
         </>

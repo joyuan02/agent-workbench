@@ -1,5 +1,7 @@
 """Message persistence and execution activation have separate entry points."""
 
+from dataclasses import dataclass
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -14,6 +16,14 @@ from workbench.conversations.schemas import TaskRequest
 from workbench.errors import Conflict
 from workbench.issues.service import lock_graph
 from workbench.runtime.artifacts import ArtifactStore
+
+
+@dataclass(frozen=True)
+class PreparedExecution:
+    """Server-validated input and actor for an isolated, single-step run."""
+
+    actor: dict
+    inputs: dict
 
 
 def preview_plan(session: Session, item: Conversation, data: TaskRequest) -> dict:
@@ -88,6 +98,8 @@ def activate_execution(
     data: TaskRequest,
     settings: Settings,
     store: ArtifactStore,
+    *,
+    prepared: PreparedExecution | None = None,
 ) -> ConversationExecution:
     from workbench.conversations.recovery import retry_execution
     from workbench.conversations.task_plan import recovery_intent, register_plan
@@ -142,16 +154,20 @@ def activate_execution(
         ("task", item.run_settings.get("execution", {})),
         ("request", data.execution.model_dump()),
     ]
-    plan["participants"] = [
-        actor_snapshot(session, m, settings, execution.id, layers)
-        for m in get_members(session, item.id)
-        if m.id in selected
-    ]
+    members_by_id = {m.id: m for m in get_members(session, item.id)}
+    if prepared:
+        member = members_by_id[plan["steps"][0]["member_id"]]
+        plan["participants"] = [{**prepared.actor, "member_id": member.id, "slot": member.id}]
+    else:
+        plan["participants"] = [
+            actor_snapshot(session, m, settings, execution.id, layers)
+            for m in members_by_id.values()
+            if m.id in selected
+        ]
     if set(data.step_overrides) - {s["key"] for s in plan["steps"]}:
         from workbench.errors import DomainError
 
         raise DomainError("step_override", "配置覆盖引用了不存在的步骤")
-    members_by_id = {m.id: m for m in get_members(session, item.id)}
     for step in plan["steps"]:
         if step["key"] in data.step_overrides:
             step["actor_snapshot"] = actor_snapshot(
@@ -174,7 +190,7 @@ def activate_execution(
         "time_slice_seconds": item.run_settings.get("total_timeout_seconds", 3600),
         "max_active_steps": item.run_settings.get("max_active_steps", 3),
     }
-    plan["live_handoffs"] = item.kind == "workspace"
+    plan["live_handoffs"] = item.kind == "workspace" and not prepared
     plan["delegation"] = dict(item.run_settings)
     from workbench.memory.service import capture_requirements, touch
 
@@ -204,7 +220,11 @@ def activate_execution(
                 ]
             }
         )
-    inputs = freeze_inputs(session, item, data, store, plan["participants"])
+    inputs = (
+        prepared.inputs
+        if prepared
+        else freeze_inputs(session, item, data, store, plan["participants"])
+    )
     if "project_background" in execution.inputs:
         inputs["project_background"] = execution.inputs["project_background"]
     if submitted_refs:

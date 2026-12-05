@@ -6,6 +6,12 @@
 
 This file records version changes in the GitHub repository. Feature documentation covers setup and usage.
 
+## v0.19.0 · 2026-12-05
+
+- **独立复核 / Independent review.** 可为正式成果固定复核智能体版本和资料范围，复核记录可追溯并引用回原任务。Pin the reviewer and selected sources, then trace or cite the review in the original task.
+- **变更复审 / Change review.** 从已验收运行预览依赖影响，对比两轮冻结来源、成果及人工决定。Preview dependency impacts from an accepted run and compare the two runs’ sources, deliverables and decisions.
+- **成果沿用与用量 / Result reuse and usage.** 可选择沿用满足条件的中间成果，人工仍需确认本轮结果。用量按本轮实际执行记录汇总。Opt in to carrying forward eligible intermediate results while keeping acceptance fresh and reporting usage from the current run.
+
 ## v0.18.1 · 2026-12-04
 
 - **界面 / Interface.** 使用 Tailwind CSS 统一主题间距、卡片、排版和按钮反馈。浅色与深色主题采用中性色，关键操作使用低饱和紫灰色。Unified spacing, cards, typography, and interaction feedback with Tailwind CSS. Both themes use neutral surfaces and one muted accent for primary actions.

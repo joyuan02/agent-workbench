@@ -86,7 +86,34 @@ export type RunSummary = {
   created_at: number;
   finished_at: number | null;
   predecessor_run_id: string | null;
+  change_baseline_run_id?: string | null;
   template_version_id: string | null;
+};
+export type ChangePlan = {
+  baseline_run_id: string;
+  execution_mode: "full_rerun" | "affected_only";
+  nodes: {
+    key: string;
+    status: "rerun" | "unchanged" | "needs_confirmation";
+    execution?: "reuse" | "run";
+    reuse_reason?: { code: string; message: string };
+    reuse?: {
+      baseline_run_id: string;
+      node_run_id: string;
+      origin_run_id: string;
+      origin_node_run_id: string;
+      artifact_id: string;
+      content_hash: string;
+    };
+    reasons: {
+      code: string;
+      message: string;
+      input_key?: string;
+      upstream_node_key?: string;
+    }[];
+  }[];
+  removed_node_keys: string[];
+  inherited_source_keys?: string[];
 };
 export type RunNode = {
   key: string;
@@ -99,6 +126,12 @@ export type RunNode = {
   agent_version_id?: string;
   conversation_id: string;
   execution_id: string | null;
+  reused_from?: {
+    run_id: string;
+    node_key: string;
+    node_run_id: string;
+    artifact_id: string;
+  } | null;
   fields: Field[];
   inputs: BoundInput[];
   depends_on: string[];
@@ -113,12 +146,16 @@ export type RunNode = {
     values?: Record<string, unknown>;
   } | null;
 };
-export type Run = RunSummary & { nodes: RunNode[] };
+export type Run = RunSummary & {
+  nodes: RunNode[];
+  change_plan?: ChangePlan | null;
+};
 export type Preview = {
   valid: boolean;
   preview_hash: string | null;
   errors: { code: string; message: string; node_key?: string }[];
   warnings: { code: string; message: string; node_key?: string }[];
+  change_plan?: ChangePlan | null;
   nodes: {
     key: string;
     conversation_id: string;

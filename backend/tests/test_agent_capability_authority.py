@@ -27,6 +27,7 @@ from workbench.permissions.policy import Actor
 from workbench.permissions.schemas import PolicyConfig
 from workbench.permissions.tools import AgentChange
 from workbench.runtime.models import AgentRun, IssueRun
+from workbench.runtime.protocol import WORKER_PREFIX
 from workbench.runtime.providers import DemoProvider
 
 
@@ -351,7 +352,8 @@ def test_migration_removes_only_duplicate_grants_and_preserves_roles_history_and
     "owner,age,blocked",
     [
         ("worker-old", 0, True),
-        ("worker-v11-current", 0, False),
+        (f"{WORKER_PREFIX}current", 0, False),
+        ("worker-v11-old", 0, True),
         ("worker-v10-old", 0, True),
         ("worker-v8-old", 0, True),
         ("worker-v5-old", 0, True),

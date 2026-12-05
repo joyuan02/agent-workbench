@@ -288,7 +288,9 @@ def lineage_ids(session, run, step, input_ids):
         references = [r for r in references if r["id"] in policy.reference_ids]
     ids = list(input_ids)
     for ref in references:
-        if run.manifest.get("project_workflow_run_id") and ref.get("kind") == "artifact":
+        if (
+            run.manifest.get("project_workflow_run_id") or inputs.get("independent_review")
+        ) and ref.get("kind") == "artifact":
             ids.append(ref["id"])
         if ref.get("kind") == "message" and ref.get("artifact_id"):
             message = session.get(Message, ref["id"])

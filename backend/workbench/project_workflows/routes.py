@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header, Request
+from fastapi import APIRouter, Depends, Header, Query, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -9,10 +9,11 @@ from workbench.conversations.registry import create_conversation
 from workbench.conversations.schemas import ConversationCreate
 from workbench.errors import Conflict, DomainError
 from workbench.issues.service import lock_graph
-from workbench.project_workflows import actions, setup
+from workbench.project_workflows import actions, comparison, setup, usage
 from workbench.project_workflows.execution import nodes_for
 from workbench.project_workflows.models import (
     NodeBinding,
+    NodeRun,
     NodeSubmission,
     ProjectWorkflow,
     ProjectWorkflowRun,
@@ -91,6 +92,8 @@ def run_json(row):
         "created_at": row.created_at,
         "finished_at": row.finished_at,
         "predecessor_run_id": row.predecessor_run_id,
+        "change_baseline_run_id": (row.snapshot.get("change_review") or {}).get("baseline_run_id"),
+        "change_plan": row.snapshot.get("change_plan"),
         "template_version_id": row.snapshot.get("template_version_id"),
         "snapshot_hash": row.snapshot_hash,
     }
@@ -226,7 +229,10 @@ def start(identity: str, data: RunStart, request: Request, db: Db, key: Key):
             db, flow, data, request.app.state.settings, request.app.state.artifacts
         )
 
-    return setup.command(db, f"start:{identity}", key, data.model_dump(mode="json"), write)
+    payload = data.model_dump(
+        mode="json", exclude={"change_review"} if data.change_review is None else None
+    )
+    return setup.command(db, f"start:{identity}", key, payload, write)
 
 
 @router.get("/project-workflows/{identity}/runs")
@@ -247,6 +253,14 @@ def history(identity: str, db: Db):
 def run_detail(identity: str, db: Db):
     run = setup.get(db, ProjectWorkflowRun, identity)
     nodes = nodes_for(db, run)
+    origin_ids = {
+        node.reused_from_node_run_id for node in nodes.values() if node.reused_from_node_run_id
+    }
+    origins = (
+        {node.id: node for node in db.scalars(select(NodeRun).where(NodeRun.id.in_(origin_ids)))}
+        if origin_ids
+        else {}
+    )
     rows = []
     for spec in run.snapshot["definition"]["nodes"]:
         node = nodes[spec["key"]]
@@ -273,6 +287,7 @@ def run_detail(identity: str, db: Db):
         if node.status == "blocked" and not node.execution_id:
             allowed = "recheck_blocked_node"
         artifact = db.get(Artifact, node.output_artifact_id) if node.output_artifact_id else None
+        origin = origins.get(node.reused_from_node_run_id)
         rows.append(
             {
                 "key": node.node_key,
@@ -283,6 +298,14 @@ def run_detail(identity: str, db: Db):
                 "revision": node.revision,
                 "conversation_id": node.conversation_id,
                 "execution_id": node.execution_id,
+                "reused_from": {
+                    "run_id": origin.run_id,
+                    "node_key": origin.node_key,
+                    "node_run_id": origin.id,
+                    "artifact_id": node.output_artifact_id,
+                }
+                if origin
+                else None,
                 "actor": actor["name"] if actor else None,
                 "agent_version_id": actor["agent_version_id"] if actor else None,
                 "fields": spec["fields"],
@@ -298,6 +321,18 @@ def run_detail(identity: str, db: Db):
             }
         )
     return {**run_json(run), "nodes": rows}
+
+
+@router.get("/project-workflow-runs/{identity}/usage")
+def run_usage(identity: str, db: Db):
+    return usage.summarize(db, setup.get(db, ProjectWorkflowRun, identity))
+
+
+@router.get("/project-workflow-runs/{identity}/comparison")
+def run_comparison(
+    identity: str, against: Annotated[str, Query(min_length=1, max_length=36)], db: Db
+):
+    return comparison.compare(db, identity, against)
 
 
 @router.get("/project-workflow-runs/{identity}/events")

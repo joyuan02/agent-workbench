@@ -48,6 +48,7 @@ def actor_snapshot(
     overrides: list | None = None,
     *,
     pinned_version: AgentVersion | None = None,
+    include_experiences: bool = True,
 ) -> dict:
     version = pinned_version or latest_version(session, member.agent_version_id)
     if session.get(Agent, version.agent_id).deleted_at is not None:
@@ -103,7 +104,11 @@ def actor_snapshot(
 
     return {
         **frozen,
-        "active_experiences": freeze_experiences(session, member, version.agent_id, config),
+        "active_experiences": (
+            freeze_experiences(session, member, version.agent_id, config)
+            if include_experiences
+            else []
+        ),
         "resolution": resolution,
         "execution_layers": deepcopy(overrides or []),
         "capabilities": capabilities,

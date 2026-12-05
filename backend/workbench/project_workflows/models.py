@@ -86,6 +86,9 @@ class NodeRun(Base):
         ForeignKey("conversation_executions.id"), unique=True
     )
     output_artifact_id: Mapped[str | None] = mapped_column(ForeignKey("artifacts.id"))
+    reused_from_node_run_id: Mapped[str | None] = mapped_column(
+        ForeignKey("project_workflow_node_runs.id", name="fk_workflow_node_reuse_origin")
+    )
     status: Mapped[str] = mapped_column(String(30), default="pending")
     reason: Mapped[dict | None] = mapped_column(JSON)
     revision: Mapped[int] = mapped_column(default=1)

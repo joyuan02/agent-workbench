@@ -126,6 +126,7 @@ def sync_budget(session, item, execution, run):
 def retry_execution(
     session, item, execution, settings, step_key=None, member_ids=None, *, frozen=False
 ):
+    frozen = frozen or bool(execution.inputs.get("independent_review"))
     run = execution_run(session, execution)
     if run:
         other = session.scalar(
@@ -220,6 +221,8 @@ def retry_execution(
 def rerun_from(
     session, item, execution, step_key, settings, store, *, transform=None, rerun_all=False
 ):
+    if execution.inputs.get("independent_review"):
+        raise Conflict("请从原成果发起新的独立复核，以便重新确认资料和复核者版本")
     run = execution_run(session, execution)
     if not run or run.status in ACTIVE_STATUSES:
         raise Conflict("请先结束或取消当前执行，再从节点重跑")

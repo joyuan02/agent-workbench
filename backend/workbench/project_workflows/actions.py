@@ -14,6 +14,7 @@ from workbench.project_workflows.execution import (
     event,
     nodes_for,
     reconcile_run,
+    resolve_bindings,
     set_node,
     set_run,
 )
@@ -25,15 +26,15 @@ from workbench.project_workflows.models import (
 )
 from workbench.project_workflows.preflight import check_artifact, prepare
 from workbench.project_workflows.schemas import Definition, NodeInput
-from workbench.project_workflows.setup import revision
+from workbench.project_workflows.setup import revision, task
 from workbench.runtime.delivery_routes import apply_artifact_review
 from workbench.runtime.delivery_schemas import ArtifactReview
 from workbench.runtime.protocol import require_compatible_workers
 
 
 def preview(db, flow, data, settings, store):
-    snapshot, errors, warnings = prepare(db, flow, data, settings, store)
-    return {
+    snapshot, errors, warnings, plan = prepare(db, flow, data, settings, store)
+    result = {
         "valid": not errors,
         "errors": errors,
         "warnings": warnings,
@@ -49,6 +50,9 @@ def preview(db, flow, data, settings, store):
             for key, entry in (snapshot or {}).get("nodes", {}).items()
         ],
     }
+    if data.change_review:
+        result["change_plan"] = plan
+    return result
 
 
 def start(db, flow, data, settings, store):
@@ -60,7 +64,7 @@ def start(db, flow, data, settings, store):
         )
     ):
         raise Conflict("该工作流已有尚未结束的运行")
-    snapshot, errors, _ = prepare(db, flow, data, settings, store)
+    snapshot, errors, _, plan = prepare(db, flow, data, settings, store)
     if errors or fingerprint(snapshot) != data.preview_hash:
         raise DomainError("preview_stale", "配置或资料已变化，请重新预检", 409, {"errors": errors})
     run = ProjectWorkflowRun(
@@ -71,17 +75,40 @@ def start(db, flow, data, settings, store):
     )
     db.add(run)
     db.flush()
+    reuse = {row["key"]: row["reuse"] for row in (plan or {}).get("nodes", []) if row.get("reuse")}
+    nodes = {}
     for key, spec in snapshot["nodes"].items():
-        db.add(
-            NodeRun(
-                run_id=run.id,
-                node_key=key,
-                conversation_id=spec["conversation_id"],
-                planned_execution_id=new_id() if spec["actor"] else None,
-            )
+        prior = reuse.get(key)
+        nodes[key] = NodeRun(
+            run_id=run.id,
+            node_key=key,
+            conversation_id=spec["conversation_id"],
+            planned_execution_id=new_id() if spec["actor"] and not prior else None,
+            reused_from_node_run_id=prior["origin_node_run_id"] if prior else None,
+            output_artifact_id=prior["artifact_id"] if prior else None,
         )
+    db.add_all(nodes.values())
     event(db, run, "run_created")
     db.flush()
+    if reuse:
+        for spec in Definition.model_validate(snapshot["definition"]).nodes:
+            prior = reuse.get(spec.key)
+            if prior is None:
+                continue
+            node = nodes[spec.key]
+            item = task(db, flow.project_id, node.conversation_id)
+            db.add_all(resolve_bindings(db, node, spec, nodes, snapshot["nodes"][spec.key], item))
+            event(
+                db,
+                run,
+                "node_reused",
+                spec.key,
+                source_run_id=prior["origin_run_id"],
+                source_node_run_id=prior["origin_node_run_id"],
+                output_artifact_id=prior["artifact_id"],
+            )
+            set_node(db, run, node, "succeeded")
+        db.flush()
     return {"run_id": run.id}
 
 
@@ -183,6 +210,10 @@ def decide(db, run, key, data, store):
     revision(node, data.expected_revision)
     if node.status != "awaiting_review":
         raise Conflict("步骤当前未等待成果确认")
+    if spec.final:
+        from workbench.project_workflows.reuse_guard import guard_run
+
+        guard_run(db, run, store=store)
     binding = db.scalar(
         select(NodeBinding).filter_by(node_run_id=node.id, input_key=spec.review_input_key)
     )
